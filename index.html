@@ -116,7 +116,7 @@ const CHAR = {
 const COMPANY_ID = 3075;
 const HANDSHAKE_KEY = 'ZMZFYlbyb1scoSc3pd1x+w==';
 const OP = { SEED: 0x00, UNLOCK: 0x01, LIMITS: 0x02, READ: 0x10, WRITE: 0x11 };
-const MODE = { SELECT_BEGIN: 3, SELECT_END: 4, START: 7, ABORT: 8, BOOST: 9 };
+const MODE = { START: 7, ABORT: 8, BOOST: 9 };
 const CHUNK = 125;
 
 const STATE = { OFF: 3, SLEEP: 4, IDLE: 5, SELECT: 6, PREHEAT: 7, ACTIVE: 8, FADE: 9 };
@@ -407,11 +407,13 @@ class Peak {
     const temp = await this.soft(this.temp(base + 'temp'));
     const time = await this.soft(this.secs(base + 'time'));
     const color = await this.soft(this.readAll(base + 'colr'));
+    const colors = color ? parseColors(color) : [];
+    if (color && !colors.length) log(`Profil ${slot}: Farbe unbekannt, ${color.length} Bytes, Aufbau ${outline(color)}`);
     return {
       slot,
       name: (name ? dec.decode(name).replace(/\0[\s\S]*$/, '').trim() : '') || `Profil ${slot + 1}`,
       temp, time,
-      colors: color ? parseColors(color) : [],
+      colors,
     };
   }
 
@@ -446,11 +448,9 @@ class Peak {
     return s;
   }
 
-  async select(slot) {
-    await this.writeByte('/p/app/mc', MODE.SELECT_BEGIN);
-    await this.writeByte('/p/app/hcs', slot);
-    await this.writeByte('/p/app/mc', MODE.SELECT_END);
-  }
+  // Nur den Platz schreiben: Die Auswahl-Befehle 3/4 schalten am Peak Pro ein Profil weiter.
+  select(slot) { return this.writeByte('/p/app/hcs', slot); }
+  slot() { return this.byte('/p/app/hcs'); }
   start() { return this.writeByte('/p/app/mc', MODE.START); }
   stop() { return this.writeByte('/p/app/mc', MODE.ABORT, true); }
   boost() { return this.writeByte('/p/app/mc', MODE.BOOST); }
@@ -470,6 +470,13 @@ function parseColors(bytes) {
     }
   } catch { /* kein CBOR */ }
   return bytes.length === 8 && bytes[3] === 0 ? [hex(bytes)] : [];
+}
+
+// Nur Feldnamen und Typen fürs Debug-Log
+function outline(bytes) {
+  const walk = (x, d = 0) => x instanceof Uint8Array ? `b${x.length}` : Array.isArray(x) ? `[${x.length}]`
+    : x && typeof x === 'object' && d < 4 ? `{${Object.entries(x).map(([k, v]) => `${k}:${walk(v, d + 1)}`).join(',')}}` : typeof x;
+  try { return walk(cbor(bytes)).slice(0, 300); } catch { return 'kein CBOR'; }
 }
 
 function findColors(node) {
@@ -737,7 +744,7 @@ async function select(slot) {
     wanted = null;
     ok = await act(() => target.select(next), 'Profil konnte nicht geladen werden.');
     if (ok && wanted === null) {
-      const real = await target.byte('/p/app/hcs').catch(() => next);
+      const real = await target.slot().catch(() => next);
       log(`Profil ${next} gesetzt, Gerät meldet ${real}`);
       if (wanted === null && real !== next) { ok = false; status = { ...status, slot: real }; notice('Der Peak Pro hat das Profil nicht übernommen. Tippe es noch einmal an.'); }
     } else if (!ok) status = { ...status, slot: before };
@@ -750,6 +757,16 @@ async function start() {
   const target = peak;
   log(`Tipp: Starten (Profil ${status.slot})`);
   starting = true; notice(''); render();
+  // Nie ein anderes Profil heizen als das angezeigte.
+  const real = await target.slot().catch(() => null);
+  if (real !== status.slot) {
+    log(`Start abgebrochen: angezeigt ${status.slot}, Gerät meldet ${real}`);
+    starting = false;
+    if (target !== peak) return;
+    if (real != null) { status = { ...status, slot: real }; epoch++; }
+    notice('Am Peak Pro ist ein anderes Profil aktiv. Prüfe die Auswahl und starte noch einmal.');
+    return render();
+  }
   if (await act(() => target.start(), 'Start fehlgeschlagen. Versuche es erneut.')) {
     // Erst als gestartet zeigen, wenn das Gerät es selbst meldet.
     const until = Date.now() + 5000;
@@ -806,7 +823,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) hideTimer = setTimeout(release, 60000);
   else if (asleep && device && !peak) { asleep = false; connect(); }
 });
-log('Peak Remote 1.2.0');
+log('Peak Remote 1.2.1');
 log(navigator.userAgent);
 log(`https: ${isSecureContext}, Web Bluetooth: ${!!navigator.bluetooth}`);
 $('btnDisconnect').onclick = () => { leaving = true; const p = peak; p.disconnect(); lost(p); };
@@ -847,7 +864,7 @@ if (!navigator.bluetooth) {
   <p id="cError" role="alert" hidden></p>
   <button id="btnConnect" class="pill primary big">Verbinden</button>
   <div class="row"><button id="btnAll" class="link">Alle Geräte anzeigen</button><button class="link openLog">Debug-Log</button></div>
-  <p class="fine">Version 1.2.0. Inoffiziell, nicht mit Puffco verbunden.</p>
+  <p class="fine">Version 1.2.1. Inoffiziell, nicht mit Puffco verbunden.</p>
 </section>
 
 <main id="main">
