@@ -38,7 +38,10 @@ button:disabled { cursor: default; opacity: .4; }
 #connect h1 { font-size: 23px; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; }
 #cSteps { padding: 16px 18px 16px 38px; background: var(--panel); border-radius: 16px; color: #d6d6d6; display: grid; gap: 10px; margin-bottom: auto; }
 #cSteps li::marker { color: var(--dim); font-weight: 600; }
-#cError { color: #ff9a8c; }
+#cError { color: #ffb4a8; white-space: pre-line; font-size: 14px; }
+#connect:has(#cError:not([hidden])) .mark { display: none; }
+#connect:has(#cError:not([hidden])) #cSteps { display: none; }
+#cError { margin-bottom: auto; }
 .fine { font-size: 12px; color: var(--dim); text-align: center; }
 
 #connect { gap: 18px; }
@@ -348,6 +351,8 @@ function describe({ op, body }) {
   return op === OP.READ || op === OP.WRITE ? `${op === OP.READ ? 'lesen' : 'schreiben'} ${dec.decode(body.slice(from, end))}` : `0x${op.toString(16)}`;
 }
 
+const notPaired = (e) => ['NetworkError', 'NotAllowedError', 'SecurityError', 'NotSupportedError'].includes(e.name) && /pair|auth|encrypt/i.test(e.message);
+
 class Peak {
   constructor(device) {
     this.device = device;
@@ -363,6 +368,7 @@ class Peak {
 
   // Android bricht den ersten Versuch oft ab, deshalb mehrere komplette Anläufe.
   async connect(onStep = () => {}) {
+    let unpaired = null;
     for (let n = 1; ; n++) {
       log(`--- Versuch ${n} von 3 ---`);
       try {
@@ -372,9 +378,13 @@ class Peak {
       } catch (e) {
         logError(`Versuch ${n} gescheitert`, e);
         this.disconnect();
-        if (n === 3) throw e;
+        const again = !!unpaired;
+        if (e.code === 'PAIR') unpaired = e;
+        // Folgefehler wie "getrennt" sollen die eigentliche Ursache nicht verdecken.
+        if (n === 3 || (e.code === 'PAIR' && (again || !this.lost))) throw unpaired ?? e;
         onStep(`Neuer Versuch (${n + 1} von 3) …`);
-        await sleep(1500);
+        // Das Betriebssystem hält die alte Verbindung noch kurz offen.
+        await sleep(3000);
       }
     }
   }
@@ -392,6 +402,25 @@ class Peak {
         if (n >= tries || this.lost || e.name === 'NotFoundError') throw e;
         await sleep(wait);
       }
+    }
+  }
+
+  // Unter Windows verlangt erst das Schreiben eine Kopplung, nicht schon das Lesen der Version.
+  // In derselben Verbindung weiter versuchen, solange das Kopplungsfenster offen sein kann.
+  async _firstCommand(onStep) {
+    for (let n = 1; ; n++) {
+      try { return await this._run(OP.LIMITS); } catch (e) {
+        if (!notPaired(e)) throw e;
+        if (n >= 12 || this.lost) throw Object.assign(new Error(`Nicht gekoppelt: ${e.message}`), { code: 'PAIR' });
+        if (n === 1) onStep('Kopplung am Computer bestätigen …');
+        try { await this._pause(1500); } catch { throw Object.assign(new Error('Getrennt, bevor die Kopplung fertig war'), { code: 'PAIR' }); }
+      }
+    }
+  }
+  async _pause(ms) {
+    for (const end = Date.now() + ms; Date.now() < end;) {
+      if (this.lost) throw new Error('getrennt');
+      await sleep(100);
     }
   }
 
@@ -427,14 +456,15 @@ class Peak {
     await this._step('Antworten abonnieren', () => this.rep.startNotifications());
     this.connected = true;
     try {
-      const l = await this._run(OP.LIMITS);
+      const l = await this._firstCommand(onStep);
       const max = l.length >= 2 ? l[0] | (l[1] << 8) : 0;
       if (max >= 16) this.max = Math.min(CHUNK, max);
       log(`Limit des Geräts: ${max}, genutzt: ${this.max}`);
     } catch (e) {
       logError('Limits nicht lesbar', e);
-      if (e.code === 'DISCONNECTED') throw e;
+      if (e.code === 'DISCONNECTED' || e.code === 'PAIR') throw e;
     }
+    onStep('Anmelden …');
     await this._unlock();
   }
 
@@ -870,11 +900,19 @@ function showConnect(error = '') {
   $('btnConnect').textContent = device ? `${device.name || 'Gerät'} verbinden` : 'Verbinden';
 }
 
+const WINDOWS = /Windows/.test(navigator.userAgent);
+const WIN_PAIR = `Windows ist noch nicht mit dem Peak Pro gekoppelt. Das musst du einmal selbst machen:
+1. Windows-Einstellungen → „Bluetooth und Geräte“ öffnen. Steht der Peak Pro dort schon, entferne ihn.
+2. Taste am Peak Pro halten, bis der Ring blau leuchtet.
+3. „Gerät hinzufügen“ → „Bluetooth“ → deinen Peak Pro wählen und warten, bis Windows fertig ist.
+4. Hier noch einmal verbinden. Fehlt er in der Liste, nimm „Alle Geräte anzeigen“.`;
+
 function explain(e) {
+  if (e.code === 'PAIR' && WINDOWS) return WIN_PAIR;
   if (e.code === 'UNSUPPORTED') return 'Dieses Gerät nutzt eine ältere Firmware. Aktualisiere den Peak Pro einmal über die Puffco-App und versuche es dann erneut.';
   if (e.code === 'AUTH') return 'Der Peak Pro hat die Anmeldung abgelehnt. Schalte ihn aus und wieder ein und versuche es erneut.';
-  if (e.code === 'PAIR' || e.name === 'SecurityError' || e.name === 'NotAllowedError') return 'Die Kopplung wurde nicht erlaubt. Halte die Taste, bis der Ring blau leuchtet, und bestätige die Kopplung am Handy.';
-  return 'Keine Verbindung. Prüfe, ob der Peak Pro wach und in der Nähe ist und die Puffco-App beendet ist.';
+  if (e.code === 'PAIR' || e.name === 'SecurityError' || e.name === 'NotAllowedError') return 'Die Kopplung wurde nicht erlaubt. Halte die Taste, bis der Ring blau leuchtet, und bestätige die Kopplung.';
+  return 'Keine Verbindung. Prüfe, ob der Peak Pro wach und in der Nähe ist und das Handy nicht mehr mit ihm verbunden ist.';
 }
 
 async function connect(all = false) {
@@ -917,7 +955,7 @@ async function connect(all = false) {
     if (e.name === 'NotFoundError' && !next) {
       device = null;
       const off = navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability());
-      return showConnect(off ? 'Bluetooth ist ausgeschaltet. Schalte es am Handy ein.' : 'Kein Gerät ausgewählt.');
+      return showConnect(off ? 'Bluetooth ist ausgeschaltet oder nicht vorhanden.' : 'Kein Gerät ausgewählt.');
     }
     showConnect(explain(e));
   }
@@ -1155,7 +1193,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) hideTimer = setTimeout(release, 60000);
   else if (asleep && device && !peak) { asleep = false; connect(); }
 });
-log('Peak Remote 2.0.0');
+log('Peak Remote 2.0.1');
+if (WINDOWS) $('cSteps').children[1].insertAdjacentHTML('afterend', '<li>Nur beim ersten Mal: In den Windows-Einstellungen unter „Bluetooth und Geräte“ → „Gerät hinzufügen“ koppeln.</li>');
 log(navigator.userAgent);
 log(`https: ${isSecureContext}, Web Bluetooth: ${!!navigator.bluetooth}`);
 $('btnDisconnect').onclick = () => { leaving = true; const p = peak; p.disconnect(); lost(p); };
@@ -1562,14 +1601,14 @@ if (!navigator.bluetooth) {
   </svg>
   <h1 id="cTitle">Mit deinem Peak Pro verbinden</h1>
   <ol id="cSteps">
-    <li>Beende die Puffco-App ganz (Einstellungen → Apps → Puffco → Stopp erzwingen). Bluetooth bleibt an.</li>
+    <li>Beende die Puffco-App auf dem Handy ganz (Einstellungen → Apps → Puffco → Stopp erzwingen).</li>
     <li>Halte die Taste am Peak Pro gedrückt, bis der Lichtring blau leuchtet.</li>
     <li>Tippe auf „Verbinden“ und wähle dein Gerät aus.</li>
   </ol>
   <p id="cError" role="alert" hidden></p>
   <button id="btnConnect" class="pill primary big">Verbinden</button>
   <div class="row"><button id="btnAll" class="link">Alle Geräte anzeigen</button><button class="link openLog">Debug-Log</button></div>
-  <p class="fine">Version 2.0.0. Inoffiziell, nicht mit Puffco verbunden.</p>
+  <p class="fine">Version 2.0.1. Inoffiziell, nicht mit Puffco verbunden.</p>
 </section>
 
 <main id="main">
@@ -1646,7 +1685,7 @@ if (!navigator.bluetooth) {
     <button id="btnSleep" class="line">Schlafmodus</button>
     <button id="btnOff" class="line danger">Ausschalten</button>
     <button class="line openLog">Debug-Log</button>
-    <p class="fine">Version 2.0.0. Inoffiziell, nicht mit Puffco verbunden.</p>
+    <p class="fine">Version 2.0.1. Inoffiziell, nicht mit Puffco verbunden.</p>
   </section>
 
   <nav aria-label="Bereiche">
