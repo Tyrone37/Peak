@@ -44,7 +44,6 @@ button:disabled { cursor: default; opacity: .4; }
 #connect { gap: 18px; }
 .row { display: flex; gap: 10px; justify-content: space-around; }
 .link { color: var(--dim); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
-footer .link { display: block; margin: 4px auto -8px; }
 dialog { margin: auto; width: min(94vw, 560px); padding: 14px; border: 0; border-radius: 18px; background: var(--panel); color: var(--text); }
 dialog::backdrop { background: #000b; }
 #logText { height: 62vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, monospace; background: var(--bg); border-radius: 10px; padding: 10px; margin-bottom: 12px; user-select: text; }
@@ -80,29 +79,208 @@ header > :last-child { justify-self: end; }
 #btnUnit sup { font-size: 20px; font-weight: 400; letter-spacing: 0; line-height: 1; margin: 12px 0 0 4px; color: var(--dim); min-width: 24px; text-align: left; }
 
 #profiles { display: grid; gap: 7px; }
-.profile { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; padding: 11px 14px; background: var(--panel); border-radius: 14px; text-align: left; box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .2s, background .2s; }
-@media (hover: hover) { .profile:not([aria-disabled="true"]):hover { background: #242424; } }
-.profile:active { background: #303030; }
-.profile[aria-disabled="true"] { opacity: .4; }
-.profile[aria-checked="true"][aria-checked] { background: #262626; box-shadow: inset 0 0 0 1.5px var(--text); opacity: 1; }
-.profile .dot { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff2e; }
-.profile .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.profile .meta { color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
-.profile .meta b { color: var(--text); font-weight: 600; font-size: 15px; margin-right: 8px; }
+.profile { display: grid; grid-template-columns: 1fr auto; background: var(--panel); border-radius: 14px; box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .2s, background .2s; }
+.profile.on { background: #262626; box-shadow: inset 0 0 0 1.5px var(--text); }
+.pick { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; padding: 11px 4px 11px 14px; text-align: left; border-radius: 14px; }
+.profile:not(.on) .pick[aria-disabled="true"], .edit[aria-disabled="true"] { opacity: .4; }
+.pick:active, .edit:active { background: #ffffff14; }
+.edit { width: 46px; border-radius: 14px; display: grid; place-items: center; }
+.edit svg, nav svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.edit svg { width: 18px; color: var(--dim); }
+.dot { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff2e; background: #444; }
+.name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.meta b { color: var(--text); font-weight: 600; font-size: 15px; margin-right: 8px; }
 
-#toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.toggle { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border-radius: 14px; padding: 11px 14px; font-weight: 600; }
-.toggle i { width: 36px; height: 21px; border-radius: 99px; background: #444; position: relative; transition: background .2s; }
+.page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.page.scroll { overflow-y: auto; margin: 0 -16px; padding: 2px 16px 16px; }
+.page.scroll > * { flex: none; }
+.page > div[id$="Actions"] { display: flex; gap: 8px; }
+.page h2 { font-size: 17px; font-weight: 600; margin-top: 10px; }
+.page h2:first-child { margin-top: 0; }
+.hint { font-size: 13px; color: var(--dim); }
+.page .row > .pill { flex: 1; padding: 12px; }
+#library, #lightProfiles { display: grid; gap: 7px; }
+.line, .card { width: 100%; background: var(--panel); border-radius: 14px; padding: 13px 14px; font-weight: 600; text-align: left; }
+.line { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+.line:active { background: #303030; }
+.line b { color: var(--dim); }
+.line.danger { color: #ff8a7a; }
+.card { display: block; }
+output { float: right; color: var(--dim); font-weight: 600; font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; height: 34px; margin: 6px 0 -4px; accent-color: var(--green); display: block; }
+select, input[type="text"] { width: 100%; font: inherit; font-size: 16px; font-weight: 500; color: var(--text); background: var(--panel2); border: 0; border-radius: 10px; padding: 11px 12px; margin-top: 8px; }
+dl { background: var(--panel); border-radius: 14px; padding: 4px 14px; display: grid; grid-template-columns: 1fr auto; margin: 0; }
+dt, dd { padding: 9px 0; margin: 0; }
+dt { color: var(--dim); }
+dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+nav { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 -8px -6px; }
+nav button { display: grid; justify-items: center; gap: 2px; padding: 6px 0; font-size: 12px; color: var(--dim); border-radius: 12px; }
+nav button[aria-current] { color: var(--text); font-weight: 600; }
+
+#editor { width: min(100vw, 440px); max-width: none; height: 100dvh; max-height: none; padding: 0; border-radius: 0; background: var(--bg); }
+#editor form { height: 100%; display: flex; flex-direction: column; }
+#editor header { padding: 16px; text-align: center; }
+.edBody { flex: 1; overflow-y: auto; padding: 0 16px 24px; display: grid; gap: 10px; align-content: start; }
+#edHeat { display: grid; gap: 10px; }
+#edTempOut { color: var(--text); font-size: 24px; font-weight: 300; line-height: 1; }
+.step { display: grid; grid-template-columns: 42px 1fr 42px; gap: 10px; align-items: center; margin-top: 6px; }
+.step button { width: 42px; height: 42px; flex: none; padding: 0; border-radius: 50%; background: var(--panel2); font-size: 20px; }
+.step input { margin: 0; }
+#edError { color: #ff9a8c; }
+#edPreview { height: 12px; border-radius: 99px; margin: 12px 0; background: #444; }
+#edColors { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+#edColors span { position: relative; }
+#edColors input, #edColors .add { width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; background: var(--panel2); overflow: hidden; font-size: 22px; }
+#edColors input::-webkit-color-swatch-wrapper { padding: 0; }
+#edColors input::-webkit-color-swatch { border: 1px solid #ffffff2e; border-radius: 50%; }
+#edColors .del { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 50%; background: #555; font-size: 14px; line-height: 1; padding: 0; }
+#ask h2 { font-size: 18px; margin-bottom: 6px; }
+#ask p { color: #d6d6d6; }
+#askButtons { display: grid; gap: 8px; margin-top: 14px; }
+#askButtons .pill { padding: 13px; }
+
+.toggle { width: 100%; min-height: 48px; text-align: left; display: flex; justify-content: space-between; align-items: center; background: var(--panel); border-radius: 14px; padding: 11px 14px; font-weight: 600; }
+.toggle i { flex: none; width: 36px; height: 21px; border-radius: 99px; background: #444; position: relative; transition: background .2s; }
 .toggle i::after { content: ""; position: absolute; inset: 2.5px auto auto 2.5px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
 .toggle[aria-checked="true"] i { background: var(--green); }
 .toggle[aria-checked="true"] i::after { transform: translateX(15px); }
 
-footer > div { display: flex; gap: 8px; }
 #notice { font-size: 13px; color: #ffb4a8; text-align: center; }
-#notice:not(:empty) { padding-bottom: 8px; }
+#notice:not(.show) { display: none; }
+#notice.good { color: #8fe6ae; }
+#notice .link { color: inherit; padding: 0 6px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .busy .mark .spin { animation-duration: 4s; } }
 </style>
 <script type="module">
+// Lichtprogramme des Peak Pro: Farben + Animation -> CBOR für das Gerät und zurück.
+
+const LIGHT = 'pikaled2', PATHS = 'migrtn1';
+const ZERO = Array(20).fill(0);
+const SPIRAL = [15360, 18773, 1707, 5120, 8533, 11947, 15360, 10240, 10240, 5120, 2844, 1138, 853, 19627, 19342, 17636, 0, 0, 0, 0];
+const SLIDE = [20480, 20480, 20480, 20480, 20480, 20480, 15930, 9100, 11835, 15930, 0, 0, 6825, 6825, 0, 0, 20480, 20480, 20480, 20480];
+const Z = 65536, A = 4096;
+// Welche LED-Gruppe zeigt bei 1 bis 6 Farben welche Farbe
+const ZONES = [
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, Z, Z, Z, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, A, A, 0, 0, A, A, Z, Z, Z, A],
+  [0, 0, 0, 0, 0, 0, 0, 8192, 8192, 0, A, A, 0, 0, A, A, Z, Z, Z, A],
+  [0, 0, 0, 0, 0, 0, 0, 8192, 12288, 0, A, A, 0, 0, A, A, Z, Z, Z, A],
+  [0, 0, 0, 0, 0, 0, 0, 8192, 12288, 0, A, A, 16384, 16384, A, A, Z, Z, Z, A],
+  [0, 0, 0, 0, 0, 0, 20480, 8192, 12288, 20480, A, A, 16384, 16384, A, A, Z, Z, Z, A],
+];
+const splitOffsets = (n) => {
+  const [a, b, c] = n === 2 ? [25600, 12800, 17920] : n <= 4 ? [46080, 33280, 38400] : [66560, 53760, 58880];
+  return [0, 0, 0, 0, 0, 0, 7680, a, 15360, 7680, b, b, c, c, b, b, 15360, 15360, 15360, 15360];
+};
+const LAVA = [[[6, 205], [8, 26], [13, 26]], [[13, 230], [6, 26]], [[12, 230], [9, 26]], [[9, 205], [8, 26], [12, 26]], [[8, 230], [9, 26]], [[8, 230], [6, 26]], [[13, 51], [15, 102], [7, 26], [14, 77]], [[10, 51], [11, 77], [14, 77], [15, 77]], [[7, 255]], [[12, 51], [10, 102], [7, 26], [11, 77]], [[11, 102], [-1, 154]], [[10, 51], [14, 51], [-1, 154]], [[10, 102], [11, 102], [14, 51]], [[15, 102], [14, 102], [11, 51]], [[15, 51], [11, 51], [-1, 154]], [[14, 102], [-1, 154]]];
+const CONFETTI = [[[6, 255]], [[13, 255]], [[12, 255]], [[9, 255]], [[8, 255]], [[8, 255]], [[15, 255]], [[11, 127], [14, 127]], [[7, 255]], [[10, 255]], [[-1, 255]], [[-1, 255]], [[10, 127], [11, 127]], [[15, 127], [14, 127]], [[-1, 255]], [[-1, 255]]];
+
+const MOODS = [
+  { id: 'static', label: 'Statisch', led: 'No animation', tag: 'pikaled2-no-animation-mood-light', min: 1 },
+  { id: 'fade', label: 'Überblenden', led: 'Fade', tag: 'pikaled2-fade-mood-light', min: 2 },
+  { id: 'disco', label: 'Disco', led: 'Disco', tag: 'pikaled2-disco-mood-light', min: 2 },
+  { id: 'spin', label: 'Kreisen', led: 'Spin', tag: 'pikaled2-spin-mood-light', min: 1 },
+  { id: 'split', label: 'Verlauf', led: 'Split Gradient', tag: 'pikaled2-split-gradient-mood-light', min: 2 },
+  { id: 'slide', label: 'Aufsteigen', led: 'Vertical Slideshow', tag: 'pikaled2-vertical-slideshow-mood-light', min: 2 },
+  { id: 'lava', label: 'Lavalampe', led: 'Lava Lamp', tag: 'migration-lava-lamp-mood-light', min: 2 },
+  { id: 'confetti', label: 'Konfetti', led: 'Confetti', tag: 'migration-confetti-mood-light', min: 2 },
+];
+
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+// Je Farbe fünf Stufen bis zur nächsten, am Ende wieder zur ersten; aufgefüllt auf 32 Farben.
+function cycle(colors, steady = 0) {
+  const list = colors.map((c) => rgb(c).map((x) => (x / 255) ** 2.2));
+  const out = new Uint8Array(96);
+  list.forEach((from, i) => {
+    const to = list[(i + 1) % list.length];
+    for (let k = 0; k < 5; k++) {
+      const t = Math.min(1, Math.max(0, (k / 5 - steady / 2) / (1 - steady)));
+      const e = (1 - Math.cos(Math.PI * t)) / 2;
+      from.forEach((f, c) => { out[(i * 5 + k) * 3 + c] = Math.round(255 * (f + (to[c] - f) * e) ** (1 / 2.2)); });
+    }
+  });
+  return out;
+}
+
+function encodeLight({ mood, colors, tempo }) {
+  const m = MOODS.find((x) => x.id === mood);
+  const n = colors.length;
+  const cpm = tempo ** 2 * 480;
+  const base = (speed, extra) => {
+    const fast = Math.min(speed * 2, 255);
+    return { bright: 255, speed, speedDi0: fast / 8, speedDi1: fast, anim: 1, plNum: 0, colorLen: n * 5, diFrac: 0, ...extra };
+  };
+  const run = cpm > 0 ? Math.round(cpm / 3) : 64;
+  const still = cpm > 0 ? 0 : 1;
+  let name = LIGHT, param;
+  if (mood === 'static') {
+    const pad = new Uint8Array(96);
+    colors.forEach((c, i) => pad.set(rgb(c), i * 3));
+    param = { bright: 255, speed: 64, anim: 1, plNum: 0, plDenom: 1, offset: ZONES[n - 1], color: pad, colorLen: 32 };
+  } else if (mood === 'fade') param = base(Math.round(cpm / 3), { plDenom: 0, offset: ZERO, color: cycle(colors, 0.3) });
+  else if (mood === 'disco') param = base(run, { plDenom: still, offset: SPIRAL.map((x) => x * n), color: cycle(colors) });
+  else if (mood === 'spin') param = base(Math.min(Math.round((cpm * 256) / 480), 255), { anim: 7, plNum: 1, plDenom: n, offset: ZERO, color: cycle(colors, 0.3) });
+  else if (mood === 'split') param = base(run, { plDenom: still, offset: splitOffsets(n), color: cycle(colors) });
+  else if (mood === 'slide') param = base(run, { plDenom: still, offset: SLIDE, color: cycle(colors) });
+  else {
+    name = PATHS;
+    const lava = mood === 'lava';
+    const speed = (tempo * 0.9 + 0.1) ** 2 * 4 * (lava ? 1 : 20);
+    const bg = lava ? 0.2 : 0, qty = lava ? 2 : 6;
+    param = {
+      speed, speedDi0: speed * (lava ? 0.5 : 0.25), speedDi1: speed * (lava ? 3 : 2),
+      minLength: lava ? 4 : 2, maxLength: lava ? 8 : 4, minQty: qty, maxQty: qty + (lava ? 2 : 4),
+      spawnFreq: lava ? 0.5 : 5, sunlight: 0.1, nutrDep: 0, colors: new Uint8Array(colors.flatMap(rgb)),
+      bgBright: bg, bgBrightDi0: bg / 2, bgBrightDi1: bg * 1.5,
+      sigma: 3, sigmaDi0: lava ? 4 : 3.5, sigmaDi1: lava ? 2 : 2.5, diFrac: 0, preRunTick: 0.2 / speed, preRunNTicks: 30,
+      paths: lava ? LAVA : CONFETTI, sources: [0, 1, 2, 3, 4, 5].map((i) => [i, 43]),
+    };
+  }
+  return encodeCbor({
+    lamp: { name, param },
+    meta: { led3Name: m.led, led3tag: m.tag, tempoFrac: tempo, userColors: colors.map((c) => new Uint8Array(rgb(c))) },
+  });
+}
+
+// Liest ein gespeichertes Licht; mood = null, wenn es ein unbekanntes Programm ist.
+function decodeLight(root) {
+  const meta = root?.meta ?? {};
+  const m = MOODS.find((x) => x.tag === (meta.led3tag ?? meta.led3Tag));
+  const colors = (Array.isArray(meta.userColors) ? meta.userColors : [])
+    .filter((c) => c instanceof Uint8Array && c.length === 3)
+    .map((c) => '#' + [...c].map((x) => x.toString(16).padStart(2, '0')).join('')).slice(0, 6);
+  return { mood: m && colors.length >= m.min ? m.id : null, colors, tempo: Math.min(1, Math.max(0, Number(meta.tempoFrac) || 0)) };
+}
+
+function encodeCbor(value) {
+  const out = [];
+  const head = (major, n) => {
+    const t = major << 5;
+    if (n < 24) out.push(t | n);
+    else if (n < 256) out.push(t | 24, n);
+    else if (n < 65536) out.push(t | 25, n >> 8, n & 255);
+    else out.push(t | 26, (n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255);
+  };
+  const put = (v) => {
+    if (typeof v === 'number') {
+      if (Number.isInteger(v)) return v >= 0 ? head(0, v) : head(1, -1 - v);
+      const f = new DataView(new ArrayBuffer(8));
+      f.setFloat64(0, v);
+      return out.push(0xfb, ...new Uint8Array(f.buffer));
+    }
+    if (typeof v === 'string') { const b = new TextEncoder().encode(v); head(3, b.length); return out.push(...b); }
+    if (v instanceof Uint8Array) { head(2, v.length); return out.push(...v); }
+    if (Array.isArray(v)) { head(4, v.length); return v.forEach(put); }
+    const e = Object.entries(v);
+    head(5, e.length);
+    e.forEach(([k, x]) => { put(k); put(x); });
+  };
+  put(value);
+  return new Uint8Array(out);
+}
+
 // Bluetooth-Client für das "Lorax"-Protokoll (Peak Pro mit aktueller Firmware).
 // Protokollwissen aus den Community-Projekten PuffcoBLE und puffcoble-ts (siehe LIESMICH.txt).
 
@@ -115,8 +293,8 @@ const CHAR = {
 };
 const COMPANY_ID = 3075;
 const HANDSHAKE_KEY = 'ZMZFYlbyb1scoSc3pd1x+w==';
-const OP = { SEED: 0x00, UNLOCK: 0x01, LIMITS: 0x02, READ: 0x10, WRITE: 0x11 };
-const MODE = { START: 7, ABORT: 8, BOOST: 9 };
+const OP = { SEED: 0x00, UNLOCK: 0x01, LIMITS: 0x02, READ: 0x10, WRITE: 0x11, OPEN: 0x20, FWRITE: 0x22, CLOSE: 0x26 };
+const MODE = { OFF: 0, SLEEP: 1, SHOW_BATTERY: 5, START: 7, ABORT: 8, BOOST: 9 };
 const CHUNK = 125;
 
 const STATE = { OFF: 3, SLEEP: 4, IDLE: 5, SELECT: 6, PREHEAT: 7, ACTIVE: 8, FADE: 9 };
@@ -167,7 +345,7 @@ function withTimeout(promise, ms) {
 function describe({ op, body }) {
   const from = op === OP.READ ? 4 : 3;
   const end = op === OP.WRITE ? body.indexOf(0, 3) : undefined;
-  return op === OP.READ || op === OP.WRITE ? `${op === OP.READ ? 'lesen' : 'schreiben'} ${dec.decode(body.slice(from, end))}` : `0x0${op}`;
+  return op === OP.READ || op === OP.WRITE ? `${op === OP.READ ? 'lesen' : 'schreiben'} ${dec.decode(body.slice(from, end))}` : `0x${op.toString(16)}`;
 }
 
 class Peak {
@@ -296,7 +474,7 @@ class Peak {
     return new Promise((resolve, reject) => {
       const q = { op, body, urgent, resolve, reject };
       // Reihenfolge: Stopp, dann Bedienung (Schreiben), dann Statusabfragen (Lesen).
-      const at = urgent ? 0 : op === OP.WRITE ? this.queue.findIndex((x) => x.op === OP.READ) : -1;
+      const at = urgent ? 0 : op !== OP.READ ? this.queue.findIndex((x) => x.op === OP.READ) : -1;
       if (at < 0) this.queue.push(q); else this.queue.splice(at, 0, q);
       this._pump();
     });
@@ -363,12 +541,64 @@ class Peak {
     return new Uint8Array(out);
   }
 
-  writeByte(path, value, urgent = false) {
+  write(path, bytes, flags = 0, urgent = false) {
     const p = enc.encode(path);
-    const body = new Uint8Array(3 + p.length + 2);
+    const body = new Uint8Array(4 + p.length + bytes.length);
+    body[2] = flags;
     body.set(p, 3);
-    body[body.length - 1] = value;
+    body.set(bytes, 4 + p.length);
     return this._run(OP.WRITE, body, urgent);
+  }
+  writeByte(path, value, urgent = false) { return this.write(path, [value], 0, urgent); }
+
+  // Flag 4 kürzt den alten Inhalt, damit vom längeren Text nichts stehen bleibt.
+  writeText(path, text) { return this.write(path, enc.encode(text), 4); }
+
+  // Schreibt eine Zahl im Format, das das Gerät liefert, und prüft sie durch Zurücklesen.
+  async writeNumber(path, value, scale = 1) {
+    const old = new DataView((await this.read(path, 4)).buffer);
+    const f = old.byteLength < 4 ? 0 : old.getFloat32(0, true);
+    const asInt = old.byteLength === 4 && f !== 0 && (Math.abs(f) < 1e-6 || !Number.isFinite(f));
+    const b = new DataView(new ArrayBuffer(4));
+    if (asInt) b.setUint32(0, Math.round(value * scale), true); else b.setFloat32(0, value, true);
+    await this.write(path, new Uint8Array(b.buffer));
+    const now = new DataView((await this.read(path, 4)).buffer);
+    const got = asInt ? now.getUint32(0, true) / scale : now.getFloat32(0, true);
+    if (Math.abs(got - value) > 0.6) throw Object.assign(new Error(`${path}: ${value} geschrieben, ${got} gelesen`), { code: 'VERIFY' });
+  }
+
+  // Große Werte (Licht) in einem Zug als Datei schreiben, wie es die Original-App macht.
+  async writeFile(path, bytes) {
+    const p = enc.encode(path);
+    const h = await this._run(OP.OPEN, new Uint8Array([4, ...p]));
+    const size = this.max - 4;
+    try {
+      for (let at = 0; at < bytes.length; at += size) {
+        await this._run(OP.FWRITE, new Uint8Array([h[0], h[1], at & 255, at >> 8, ...bytes.subarray(at, at + size)]));
+      }
+    } finally {
+      await this._run(OP.CLOSE, new Uint8Array([h[0], h[1]]));
+    }
+  }
+
+  // Licht schreiben, prüfen und bei Fehlern das alte wiederherstellen.
+  async writeLight(path, bytes) {
+    const before = await this.readAll(path);
+    const good = async (want) => {
+      const got = await this.readAll(path);
+      return got.length >= want.length && want.every((x, i) => x === got[i]);
+    };
+    try {
+      await this.writeFile(path, bytes);
+      if (await good(bytes)) return;
+      throw Object.assign(new Error('Licht kam anders zurück als geschrieben'), { code: 'VERIFY' });
+    } catch (e) {
+      logError(`Licht ${path}, ${bytes.length} Bytes`, e);
+      if (e.code !== 'DISCONNECTED' && before.length) {
+        await this.writeFile(path, before).then(() => log('Altes Licht wiederhergestellt'), (x) => logError('Wiederherstellen', x));
+      }
+      throw e;
+    }
   }
 
   // Peak Pro liefert Kommazahlen; einige Firmwares liefern skalierte Ganzzahlen.
@@ -406,13 +636,15 @@ class Peak {
     const name = await this.soft(this.read(base + 'name', this.max));
     const temp = await this.soft(this.temp(base + 'temp'));
     const time = await this.soft(this.secs(base + 'time'));
+    const vapor = await this.soft(this.number(base + 'intn', { min: 0, max: 2, scale: 1000 }));
     const color = await this.soft(this.readAll(base + 'colr'));
     const colors = color ? parseColors(color) : [];
     if (color && !colors.length) log(`Profil ${slot}: Farbe unbekannt, ${color.length} Bytes, Aufbau ${outline(color)}`);
     return {
       slot,
       name: (name ? dec.decode(name).replace(/\0[\s\S]*$/, '').trim() : '') || `Profil ${slot + 1}`,
-      temp, time,
+      temp, time, vapor,
+      raw: color, light: readLight(color),
       colors,
     };
   }
@@ -448,20 +680,88 @@ class Peak {
     return s;
   }
 
+  // Schreibt nur, was sich unterscheidet. p: { name, temp, time, vapor, raw }
+  async saveProfile(slot, p, old) {
+    const base = `/u/app/hc/${slot}/`;
+    if (p.name !== old.name) await this.writeText(base + 'name', p.name);
+    if (Math.abs(p.temp - (old.temp ?? 0)) > 0.05) await this.writeNumber(base + 'temp', p.temp, 10);
+    if (p.time !== old.time) await this.writeNumber(base + 'time', p.time, 200);
+    if (p.vapor != null && old.vapor != null && p.vapor !== old.vapor) await this.writeNumber(base + 'intn', p.vapor, 1000);
+    if (p.raw && !sameBytes(p.raw, old.raw)) await this.writeLight(base + 'colr', p.raw);
+  }
+
+  async details() {
+    const n = (path, max, scale = 1) => this.soft(this.number(path, { min: 0, max, scale }));
+    const fw = await this.soft(this.read('/p/sys/fw/ver', 4));
+    const day = await this.soft(this.read('/u/sys/bday', 4));
+    const born = day?.length === 4 ? new DataView(day.buffer).getUint32(0, true) : 0;
+    return {
+      eta: await n('/p/bat/chg/etf', 1e5),
+      maxCharge: await n('/u/bat/msoc', 100),
+      ready: await n('/u/app/rdym/hc', 255),
+      boostTemp: await n('/u/app/hc/0/btmp', 60, 10),
+      boostTime: await n('/u/app/hc/0/btim', 300, 200),
+      total: await n('/p/app/odom/0/nc', 1e7),
+      heatTime: await n('/p/app/odom/0/tm', 1e9),
+      perDay: await n('/p/app/info/dpd', 1e4),
+      left: await n('/p/app/info/drem', 1e4),
+      brightness: (await this.soft(this.read('/u/app/ui/lbrt', 4)))?.[0] ?? null,
+      firmware: fw?.length ? revision(fw[0]) : null,
+      born: born > 1.5e9 && born < 4e9 ? new Date(born * 1000) : null,
+    };
+  }
+
+  async setBoost(field, value) {
+    const [leaf, scale] = field === 'boostTemp' ? ['btmp', 10] : ['btim', 200];
+    for (let i = 0; i < 4; i++) await this.writeNumber(`/u/app/hc/${i}/${leaf}`, value, scale);
+    // Das gerade geladene Profil hat eine eigene Kopie.
+    await this.soft(this.writeNumber(`/p/app/thc/${leaf}`, value, scale)).catch((e) => { if (e.code !== 'VERIFY') throw e; });
+  }
+  setReady(slot) { return this.writeNumber('/u/app/rdym/hc', slot ?? 10); }
+  setMaxCharge(pct) { return this.writeNumber('/u/bat/msoc', pct); }
+  setBrightness(v) { return this.write('/u/app/ui/lbrt', [v, v, v, v]); }
+  rename(name) { return this.writeText('/u/sys/name', name); }
+  showBattery() { return this.writeByte('/p/app/mc', MODE.SHOW_BATTERY); }
+  sleep() { return this.writeByte('/p/app/mc', MODE.SLEEP); }
+  async off() {
+    await this.writeByte('/p/app/ltrn/cmd', 0);
+    await this.writeByte('/p/app/mc', MODE.OFF);
+  }
+
   // Nur den Platz schreiben: Die Auswahl-Befehle 3/4 schalten am Peak Pro ein Profil weiter.
   select(slot) { return this.writeByte('/p/app/hcs', slot); }
   slot() { return this.byte('/p/app/hcs'); }
   start() { return this.writeByte('/p/app/mc', MODE.START); }
   stop() { return this.writeByte('/p/app/mc', MODE.ABORT, true); }
   boost() { return this.writeByte('/p/app/mc', MODE.BOOST); }
-  lantern(on) { return this.writeByte('/p/app/ltrn/cmd', on ? 1 : 0); }
+  async lantern(on) {
+    if (on) await this.soft(this.write('/p/app/ltrn/time', new Uint8Array(new Float32Array([7200]).buffer)));
+    return this.writeByte('/p/app/ltrn/cmd', on ? 1 : 0);
+  }
+  lanternLight() { return this.soft(this.readAll('/p/app/ltrn/colr')); }
   stealth(on) { return this.writeByte('/u/app/ui/stlm', on ? 1 : 0); }
 }
 
 // ---- Profilfarben: neuere Firmware speichert CBOR, ältere 8 Rohbytes ----
 const hex = (b, i = 0) => '#' + [b[i], b[i + 1], b[i + 2]].map((x) => x.toString(16).padStart(2, '0')).join('');
 
+const sameBytes = (a, b) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]);
+
+function readLight(bytes) {
+  try { return decodeLight(cbor(bytes)); } catch { return decodeLight(null); }
+}
+
+const REV = 'ABCDEFGHJKMNPRTUVWXYZ';
+function revision(n) {
+  if (!n) return 'X*';
+  let out = '';
+  for (let k = n - 1; k >= 0; k = Math.floor(k / REV.length) - 1) out = REV[k % REV.length] + out;
+  return out;
+}
+
 function parseColors(bytes) {
+  const light = readLight(bytes);
+  if (light.colors.length) return light.colors;
   try {
     const root = cbor(bytes);
     if (root && typeof root === 'object') {
@@ -482,7 +782,7 @@ function outline(bytes) {
 function findColors(node) {
   if (!node || typeof node !== 'object' || node instanceof Uint8Array) return [];
   for (const [key, val] of Object.entries(node)) {
-    if (key === 'color' || key === 'userColors') {
+    if (key === 'color' || key === 'colors' || key === 'userColors') {
       const parts = val instanceof Uint8Array ? [val] : Array.isArray(val) ? val.filter((x) => x instanceof Uint8Array) : [];
       const out = parts.flatMap((p) => Array.from({ length: Math.floor(p.length / 3) }, (_, i) => hex(p, i * 3)));
       const n = val instanceof Uint8Array && node.colorLen > 0 ? node.colorLen : out.length;
@@ -548,11 +848,15 @@ const FALLBACK = ['#3b82f6', '#22c55e', '#ef4444', '#f4f4f4'];
 
 let peak = null, device = null, profiles = [], info = {}, status = {}, epoch = 0, fails = 0;
 let selecting = false, wanted = null, starting = false, leaving = false, asleep = false;
-let unit = localStorage.getItem('unit') === 'F' ? 'F' : 'C';
+// Browser können den Speicher sperren; dann gelten die Werte nur bis zum Schließen.
+const load = (key, other) => { try { return JSON.parse(localStorage.getItem(key)) ?? other; } catch { return other; } };
+const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+let unit = load('unit', 'C') === 'F' ? 'F' : 'C';
+let more = null; // Werte der Geräteseite
 
 const deg = (c) => (c == null ? '–' : Math.round(unit === 'F' ? c * 1.8 + 32 : c));
 const clock = (s) => (s == null ? '–' : `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`);
-const colors = (p) => (p.colors.length ? p.colors : [FALLBACK[p.slot]]);
+const colors = (p) => (p.colors?.length ? p.colors : [FALLBACK[p.slot ?? 3]]);
 
 // ---------- Verbinden ----------
 function showConnect(error = '') {
@@ -598,7 +902,10 @@ async function connect(all = false) {
     selecting = starting = leaving = asleep = false;
     wanted = null;
     peak.onDisconnect = () => lost(next);
+    more = null;
     buildProfiles();
+    buildLibrary();
+    if (!$('pDevice').hidden || !$('pLight').hidden) loadDevice();
     notice(isHeating(first.state) ? 'Der Peak Pro heizt gerade. Mit „Stopp“ brichst du ab.' : '');
     render();
     document.body.dataset.view = 'main';
@@ -632,6 +939,7 @@ async function poll(mine) {
       fails = 0;
       const lantern = n % 5 === 0 ? await mine.lanternOn() : null;
       if (at === epoch && mine === peak && !selecting) {
+        if (s.state === STATE.ACTIVE && status.state === STATE.PREHEAT) countDab();
         if (s.state !== status.state) log(`Status ${status.state} → ${s.state}, Profil ${s.slot}, ${Math.round(s.temp)} °C`);
         else if (s.slot !== status.slot) log(`Profil am Gerät: ${status.slot} → ${s.slot}`);
         status = s;
@@ -647,17 +955,36 @@ async function poll(mine) {
 }
 
 // ---------- Anzeige ----------
+const swatch = (c) => (c.length > 1 ? `conic-gradient(${[...c, c[0]].join(',')})` : c[0]);
+const PEN = '<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/></svg>';
+
+function profileCard(p, onPick, onEdit) {
+  const d = document.createElement('div');
+  d.className = 'profile';
+  d.innerHTML = `<button class="pick"><span class="dot"></span><span class="name"></span><span class="meta"><b></b><span></span></span></button><button class="edit">${PEN}</button>`;
+  d.querySelector('.dot').style.background = swatch(colors(p));
+  d.querySelector('.name').textContent = p.name;
+  d.querySelector('.meta b').textContent = `${deg(p.temp)}°`;
+  d.querySelector('.meta span').textContent = clock(p.time);
+  d.querySelector('.pick').onclick = onPick;
+  d.querySelector('.edit').onclick = onEdit;
+  d.querySelector('.edit').setAttribute('aria-label', `${p.name} bearbeiten`);
+  return d;
+}
+
 function buildProfiles() {
   $('profiles').replaceChildren(...profiles.map((p) => {
+    const d = profileCard(p, () => select(p.slot), () => editSlot(p.slot));
+    d.firstChild.setAttribute('role', 'radio');
+    return d;
+  }));
+  $('lightProfiles').replaceChildren(...profiles.map((p) => {
     const b = document.createElement('button');
-    b.className = 'profile';
-    b.setAttribute('role', 'radio');
-    b.innerHTML = '<span class="dot"></span><span class="name"></span><span class="meta"><b></b><span></span></span>';
-    const c = colors(p);
-    b.querySelector('.dot').style.background = c.length > 1 ? `conic-gradient(${[...c, c[0]].join(',')})` : c[0];
-    b.querySelector('.name').textContent = p.name;
-    b.querySelector('.meta span').textContent = clock(p.time);
-    b.onclick = () => select(p.slot);
+    b.className = 'line';
+    b.innerHTML = '<span></span><span class="dot"></span>';
+    b.firstChild.textContent = p.name;
+    b.lastChild.style.background = swatch(colors(p));
+    b.onclick = () => editSlot(p.slot);
     return b;
   }));
 }
@@ -697,8 +1024,9 @@ function render() {
   $('knob').style.transform = `rotate(${f * 270}deg)`;
 
   [...$('profiles').children].forEach((b, i) => {
-    b.setAttribute('aria-checked', i === status.slot);
-    b.setAttribute('aria-disabled', heating || starting);
+    b.classList.toggle('on', i === status.slot);
+    b.firstChild.setAttribute('aria-checked', i === status.slot);
+    b.querySelectorAll('button').forEach((x) => x.setAttribute('aria-disabled', heating || starting));
     b.querySelector('.meta b').textContent = `${deg(profiles[i].temp)}°`;
   });
   $('btnLantern').setAttribute('aria-checked', !!info.lantern);
@@ -712,10 +1040,14 @@ function render() {
 }
 
 let noticeTimer;
-function notice(text) {
+function notice(text, { good = false, undo = null } = {}) {
   clearTimeout(noticeTimer);
-  $('notice').textContent = text;
-  if (text) noticeTimer = setTimeout(() => { $('notice').textContent = ''; }, 6000);
+  const n = $('notice');
+  n.firstElementChild.textContent = text;
+  n.className = `${text ? 'show' : ''} ${good ? 'good' : ''}`;
+  $('btnUndo').hidden = !undo;
+  $('btnUndo').onclick = () => { notice(''); undo(); };
+  if (text) noticeTimer = setTimeout(() => notice(''), undo ? 20000 : 6000);
 }
 
 // ---------- Aktionen ----------
@@ -823,7 +1155,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) hideTimer = setTimeout(release, 60000);
   else if (asleep && device && !peak) { asleep = false; connect(); }
 });
-log('Peak Remote 1.2.1');
+log('Peak Remote 2.0.0');
 log(navigator.userAgent);
 log(`https: ${isSecureContext}, Web Bluetooth: ${!!navigator.bluetooth}`);
 $('btnDisconnect').onclick = () => { leaving = true; const p = peak; p.disconnect(); lost(p); };
@@ -832,7 +1164,380 @@ $('btnStop').onclick = () => log('Tipp: Stopp') ?? act(() => peak.stop(), 'Stopp
 $('btnBoost').onclick = () => act(() => peak.boost(), 'Boost fehlgeschlagen.');
 $('btnLantern').onclick = () => toggle('lantern', 'Laterne konnte nicht geschaltet werden.');
 $('btnStealth').onclick = () => toggle('stealth', 'Stealth konnte nicht geschaltet werden.');
-$('btnUnit').onclick = () => { unit = unit === 'C' ? 'F' : 'C'; localStorage.setItem('unit', unit); render(); };
+$('btnUnit').onclick = $('btnTempUnit').onclick = () => { unit = unit === 'C' ? 'F' : 'C'; store('unit', unit); buildLibrary(); render(); renderDevice(); };
+
+// ---------- Bereiche ----------
+document.querySelectorAll('nav button').forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll('nav button').forEach((x) => { x.removeAttribute('aria-current'); $(x.dataset.page).hidden = x !== b; });
+    b.setAttribute('aria-current', 'page');
+    if (b.dataset.page === 'pDevice' || b.dataset.page === 'pLight') loadDevice();
+  };
+});
+
+// ---------- Rückfrage ----------
+function ask(title, text, buttons, input = null) {
+  const d = $('ask'), field = d.querySelector('input');
+  d.querySelector('h2').textContent = title;
+  d.querySelector('p').textContent = text;
+  field.hidden = input == null;
+  field.value = input ?? '';
+  return new Promise((done) => {
+    let answer = null;
+    $('askButtons').replaceChildren(...[...buttons, ['Abbrechen', null, '']].map(([label, value, kind = 'primary']) => {
+      const b = document.createElement('button');
+      b.className = `pill ${kind}`;
+      b.textContent = label;
+      b.onclick = () => { answer = value; };
+      return b;
+    }));
+    d.onclose = () => done(answer != null && input != null ? field.value.trim() : answer);
+    d.showModal();
+  });
+}
+
+// ---------- Profil- und Licht-Editor ----------
+const toUnit = (c) => Math.round(unit === 'F' ? c * 1.8 + 32 : c);
+const fromUnit = (v) => (unit === 'F' ? (v - 32) / 1.8 : v);
+const LIMIT = { low: (400 - 32) / 1.8, high: 340 };
+let edit = null; // { kind: 'slot' | 'library' | 'lantern', base, light, lightTouched }
+
+function openEditor(kind, title, base) {
+  const l = base.light ?? { mood: null, colors: [], tempo: 0 };
+  edit = { kind, base, light: { mood: l.mood, colors: l.colors.length ? [...l.colors] : colors(base).slice(0, 6), tempo: l.tempo }, lightTouched: false };
+  $('edTitle').textContent = title;
+  $('edError').hidden = true;
+  $('edSave').disabled = false;
+  $('edSave').textContent = 'Speichern';
+  $('edHeat').hidden = kind === 'lantern';
+  $('edToLib').hidden = kind !== 'slot';
+  if (kind !== 'lantern') {
+    $('edName').value = base.name;
+    $('edTemp').min = Math.ceil(toUnit(LIMIT.low));
+    $('edTemp').max = toUnit(LIMIT.high);
+    $('edTemp').value = toUnit(base.temp ?? 260);
+    $('edTime').value = Math.round(base.time ?? 40);
+    // XL-Dampf gibt es nur mit XL-Kammer (Typ 2).
+    const levels = [[0, 'Standard'], [0.5, 'Hoch'], [1, 'Maximal'], ...(info.chamber === 2 || base.vapor > 1 ? [[1.5, 'XL']] : [])];
+    $('edVapor').replaceChildren(...levels.map(([v, t]) => new Option(t, v)));
+    $('edVapor').value = Math.round((base.vapor ?? 0) * 2) / 2;
+    $('edVaporCard').hidden = base.vapor == null;
+  }
+  $('edMood').replaceChildren(...(l.mood ? [] : [new Option('Unverändert lassen', '')]), ...MOODS.map((m) => new Option(m.label, m.id)));
+  $('edMood').value = l.mood ?? '';
+  drawEditor();
+  $('editor').showModal();
+  $('editor').querySelector('.edBody').scrollTop = 0;
+}
+
+function drawEditor() {
+  $('edTempOut').textContent = `${$('edTemp').value} °${unit}`;
+  $('edTimeOut').textContent = `${clock(+$('edTime').value)} Min.`;
+  const { mood, colors: list, tempo } = edit.light;
+  const m = MOODS.find((x) => x.id === mood);
+  $('edPreview').style.background = list.length > 1 ? `linear-gradient(90deg, ${list.join(',')})` : list[0];
+  $('edTempoRow').hidden = $('edFlash').hidden = !m || mood === 'static';
+  $('edTempo').value = Math.round(tempo * 100);
+  $('edTempoOut').textContent = `${Math.round(tempo * 100)} %`;
+  $('edColors').hidden = !m;
+  $('edColors').replaceChildren(...list.map((c, i) => {
+    const s = document.createElement('span');
+    s.innerHTML = '<input type="color"><button type="button" class="del">×</button>';
+    s.firstChild.value = c;
+    s.firstChild.setAttribute('aria-label', `Farbe ${i + 1}`);
+    s.firstChild.oninput = (e) => { list[i] = e.target.value; edit.lightTouched = true; $('edPreview').style.background = list.length > 1 ? `linear-gradient(90deg, ${list.join(',')})` : list[0]; };
+    s.lastChild.setAttribute('aria-label', `Farbe ${i + 1} entfernen`);
+    s.lastChild.hidden = list.length <= (m?.min ?? 1);
+    s.lastChild.onclick = () => { list.splice(i, 1); edit.lightTouched = true; drawEditor(); };
+    return s;
+  }), ...(list.length < 6 ? [Object.assign(document.createElement('button'), {
+    type: 'button', className: 'add', textContent: '+', title: 'Farbe hinzufügen',
+    onclick: () => { list.push(FALLBACK[list.length % 4]); edit.lightTouched = true; drawEditor(); },
+  })] : []));
+}
+$('edTemp').oninput = $('edTime').oninput = drawEditor;
+document.querySelectorAll('.step button').forEach((b) => {
+  b.onclick = () => { const f = $(b.dataset.for); f.value = +f.value + +b.dataset.step; drawEditor(); };
+});
+$('edTempo').oninput = () => { edit.light.tempo = $('edTempo').value / 100; edit.lightTouched = true; $('edTempoOut').textContent = `${$('edTempo').value} %`; };
+$('edMood').onchange = () => {
+  const l = edit.light;
+  l.mood = $('edMood').value || null;
+  edit.lightTouched = !!l.mood;
+  const min = MOODS.find((m) => m.id === l.mood)?.min ?? 1;
+  while (l.colors.length < min) l.colors.push(FALLBACK[l.colors.length % 4]);
+  if (l.mood && l.mood !== 'static' && !l.tempo) l.tempo = 0.3;
+  drawEditor();
+};
+$('edCancel').onclick = () => $('editor').close();
+
+// Was im Editor steht, als vollständiges Profil; unberührte Werte bleiben exakt erhalten.
+function edited() {
+  const { base, light, lightTouched } = edit;
+  const raw = lightTouched && light.mood ? encodeLight(light) : base.raw;
+  const same = +$('edTemp').value === toUnit(base.temp ?? 260) && base.temp != null;
+  return {
+    ...base,
+    name: clip($('edName').value.trim() || 'Profil', 31),
+    temp: same ? base.temp : Math.min(LIMIT.high, Math.max(LIMIT.low, fromUnit(+$('edTemp').value))),
+    time: +$('edTime').value === Math.round(base.time ?? 40) && base.time != null ? base.time : +$('edTime').value,
+    vapor: base.vapor == null ? null : +$('edVapor').value,
+    raw, light: raw ? readLight(raw) : base.light,
+    colors: lightTouched && light.mood ? [...light.colors] : base.colors,
+  };
+}
+// Das Gerät zählt Bytes, nicht Buchstaben.
+function clip(text, max) {
+  const e = new TextEncoder();
+  while (e.encode(text).length > max) text = [...text].slice(0, -1).join('');
+  return text;
+}
+
+$('editor').querySelector('form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const mode = edit;
+  const fail = (text) => { $('edError').textContent = text; $('edError').hidden = false; $('editor').querySelector('.edBody').scrollTop = 0; };
+  if (mode.kind === 'library') {
+    if (!putInLibrary(edited())) return fail('Der Browser konnte das Profil nicht speichern.');
+    $('editor').close();
+    return notice('In der Sammlung gespeichert.', { good: true });
+  }
+  if (!peak) return fail('Keine Verbindung zum Peak Pro. Warte kurz und versuche es erneut.');
+  $('edSave').disabled = true;
+  $('edSave').textContent = 'Speichert …';
+  try {
+    if (mode.kind === 'slot') await saveSlot(mode.base.slot, edited());
+    else if (mode.lightTouched && mode.light.mood) {
+      const raw = encodeLight(mode.light);
+      log(`Laternenlicht: ${mode.light.mood}, ${mode.light.colors.length} Farben`);
+      await peak.writeLight('/p/app/ltrn/colr', raw);
+      showLanternLight(raw);
+      notice('Laternenlicht gespeichert.', { good: true });
+    }
+    $('editor').close();
+  } catch (e) {
+    logError('Speichern', e);
+    fail(e.message.startsWith('!') ? e.message.slice(1) : 'Speichern fehlgeschlagen. Prüfe das Profil auf der Startseite und versuche es erneut.');
+  } finally {
+    $('edSave').disabled = false;
+    $('edSave').textContent = 'Speichern';
+  }
+};
+
+function editSlot(slot) {
+  if (isHeating(status.state) || starting) return notice('Während des Heizens lassen sich Profile nicht bearbeiten. Tippe erst auf „Stopp“.');
+  openEditor('slot', `Platz ${slot + 1}`, profiles[slot]);
+}
+
+async function saveSlot(slot, p, undoable = true) {
+  const target = peak;
+  if (!target) throw new Error('!Keine Verbindung zum Peak Pro.');
+  if (isHeating(status.state)) throw new Error('!Der Peak Pro heizt gerade. Stoppe ihn zuerst.');
+  const before = profiles[slot];
+  log(`Speichern: Platz ${slot + 1}, ${Math.round(p.temp)} °C, ${p.time} s, Dampf ${p.vapor ?? '–'}, Licht ${p.light?.mood ?? 'unverändert'}`);
+  try {
+    await target.saveProfile(slot, p, before);
+    // Aktives Profil neu laden lassen, damit sofort die neuen Werte gelten.
+    if (slot === status.slot) await target.select(slot);
+  } finally {
+    // Immer zeigen, was wirklich auf dem Gerät steht.
+    if (target === peak && target.connected) {
+      profiles[slot] = await target.profile(slot);
+      buildProfiles();
+      render();
+    }
+  }
+  const now = profiles[slot];
+  if (Math.abs(now.temp - p.temp) > 0.6 || Math.abs(now.time - p.time) > 0.6) throw new Error('!Das Gerät hat andere Werte übernommen. Prüfe Temperatur und Dauer.');
+  notice(`Platz ${slot + 1} gespeichert.`, {
+    good: true,
+    undo: undoable ? () => saveSlot(slot, before, false).catch((e) => { logError('Rückgängig', e); notice('Rückgängig hat nicht geklappt.'); }) : null,
+  });
+}
+
+// ---------- Sammlung (nur in diesem Browser) ----------
+const pack = (p) => ({ id: p.id, name: p.name, temp: p.temp, time: p.time, vapor: p.vapor, raw: p.raw ? btoa(String.fromCharCode(...p.raw)) : null });
+function unpack(p) {
+  const raw = p.raw ? Uint8Array.from(atob(p.raw), (c) => c.charCodeAt(0)) : null;
+  const light = readLight(raw);
+  return { ...p, raw, light, colors: light.colors };
+}
+let library = load('library', []).map(unpack);
+
+function putInLibrary(p) {
+  const item = { ...p, id: p.id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` };
+  delete item.slot;
+  const at = library.findIndex((x) => x.id === item.id);
+  const next = at < 0 ? [...library, item] : library.map((x, i) => (i === at ? item : x));
+  if (!store('library', next.map(pack))) return false;
+  library = next;
+  buildLibrary();
+  return true;
+}
+
+function buildLibrary() {
+  const list = library.map((p) => profileCard(p, () => useLibrary(p), () => openEditor('library', 'Sammlung', p)));
+  if (!list.length) list.push(Object.assign(document.createElement('p'), { className: 'hint', textContent: 'Noch leer. Tippe auf „Alle vier sichern“, um die Profile vom Peak Pro zu übernehmen.' }));
+  $('library').replaceChildren(...list);
+}
+
+async function useLibrary(p) {
+  const go = await ask(p.name, 'Auf welchen Platz am Peak Pro laden? Das Profil dort wird ersetzt.',
+    [...profiles.map((x, i) => [`Platz ${i + 1}: ${x.name}`, i + 1, '']), ['Aus der Sammlung löschen', 'del', 'stop']]);
+  if (go === 'del') {
+    const old = library;
+    library = library.filter((x) => x.id !== p.id);
+    store('library', library.map(pack));
+    buildLibrary();
+    notice(`„${p.name}“ gelöscht.`, { undo: () => { library = old; store('library', library.map(pack)); buildLibrary(); } });
+  } else if (go) {
+    notice('Wird übertragen …', { good: true });
+    try { await saveSlot(go - 1, { ...p, vapor: p.vapor ?? profiles[go - 1].vapor, raw: p.raw ?? profiles[go - 1].raw }); } catch (e) {
+      logError('Übertragen', e);
+      notice(e.message.startsWith('!') ? e.message.slice(1) : 'Übertragen fehlgeschlagen. Prüfe das Profil auf der Startseite.');
+    }
+  }
+}
+$('libNew').onclick = () => {
+  const raw = encodeLight({ mood: 'static', colors: ['#3b82f6'], tempo: 0 });
+  openEditor('library', 'Neues Profil', { name: 'Neues Profil', temp: 260, time: 40, vapor: 0, raw, light: readLight(raw), colors: ['#3b82f6'] });
+};
+$('libBackup').onclick = () => {
+  const fresh = profiles.filter((p) => !library.some((x) => x.name === p.name && x.temp === p.temp && x.time === p.time && x.vapor === p.vapor && (sameBytes(x.raw, p.raw) || (!x.raw && !p.raw))));
+  const ok = fresh.every((p) => putInLibrary({ ...p, id: undefined }));
+  notice(!ok ? 'Der Browser konnte nicht speichern.' : fresh.length ? `${fresh.length} Profile gesichert.` : 'Alle vier sind schon in der Sammlung.', { good: ok });
+};
+$('edToLib').onclick = () => {
+  const ok = putInLibrary({ ...edited(), id: undefined });
+  $('edToLib').textContent = ok ? 'In die Sammlung kopiert' : 'Speichern nicht möglich';
+  setTimeout(() => { $('edToLib').textContent = 'In die Sammlung kopieren'; }, 2000);
+};
+
+// ---------- Licht und Gerät ----------
+let lanternRaw = null;
+function showLanternLight(raw) {
+  lanternRaw = raw;
+  const c = raw ? parseColors(raw) : [];
+  $('btnLanternLight').querySelector('.dot').style.background = c.length ? swatch(c) : '#444';
+}
+$('btnLanternLight').onclick = () => {
+  const light = readLight(lanternRaw);
+  openEditor('lantern', 'Laterne', { light, colors: lanternRaw ? parseColors(lanternRaw) : [], slot: 0 });
+};
+
+async function loadDevice() {
+  const target = peak;
+  if (!target) return;
+  try {
+    const d = await target.details();
+    const lamp = await target.lanternLight();
+    if (target !== peak) return;
+    more = d;
+    log(`Gerät: Firmware ${d.firmware}, Ready ${d.ready}, Ladegrenze ${d.maxCharge}, Boost ${d.boostTemp}/${d.boostTime}, Helligkeit ${d.brightness}, Dabs ${d.total}`);
+    showLanternLight(lamp);
+    renderDevice();
+  } catch (e) {
+    logError('Gerätewerte', e);
+    if (e.code !== 'DISCONNECTED') notice('Gerätewerte konnten nicht geladen werden.');
+  }
+}
+
+const rows = (id, list) => $(id).replaceChildren(...list.filter(([, v]) => v != null).flatMap(([k, v]) => [
+  Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v }),
+]));
+const today = () => new Date().toLocaleDateString('sv');
+function countDab() {
+  const d = load('dabs', {});
+  store('dabs', { day: today(), n: (d.day === today() ? d.n : 0) + 1 });
+}
+
+function slider(id, value, format) {
+  const c = $(id), f = c.querySelector('input');
+  c.hidden = value == null;
+  if (document.activeElement !== f || !f.dataset.busy) f.value = value ?? 0;
+  c.querySelector('output').textContent = format(+f.value);
+  f.oninput = () => { f.dataset.busy = 1; c.querySelector('output').textContent = format(+f.value); };
+}
+
+function renderDevice() {
+  $('btnTempUnit').lastElementChild.textContent = `°${unit}`;
+  if (!more) return;
+  const d = more, charging = status.charge === 0 || status.charge === 1;
+  rows('dBattery', [
+    ['Ladung', status.battery == null ? null : `${Math.round(status.battery)} %`],
+    ['Status', { 0: 'Lädt', 1: 'Lädt (fast voll)', 2: 'Voll', 3: 'Pause, zu warm oder zu kalt', 4: 'Nicht am Ladegerät' }[status.charge]],
+    ['Voll in', charging && d.eta ? `${Math.max(1, Math.round(d.eta / 60))} Min.` : null],
+    ['Reicht noch für etwa', d.left == null ? null : `${Math.round(d.left)} Dabs`],
+  ]);
+  $('btnSaver').hidden = d.maxCharge == null;
+  $('btnSaver').setAttribute('aria-checked', d.maxCharge != null && d.maxCharge < 100);
+  slider('cBright', d.brightness == null ? null : Math.round(d.brightness / 2.55 / 5) * 5, (v) => `${v} %`);
+  slider('cBoostTemp', d.boostTemp == null ? null : Math.round(d.boostTemp), (v) => `+${unit === 'F' ? `${Math.round(v * 1.8)} °F` : `${v} °C`}`);
+  slider('cBoostTime', d.boostTime == null ? null : Math.round(d.boostTime), (v) => `+${v} s`);
+  const ready = $('cReady').querySelector('select');
+  $('cReady').hidden = d.ready == null;
+  ready.replaceChildren(new Option('Aus', ''), ...profiles.map((p, i) => new Option(`Platz ${i + 1}: ${p.name}`, i)));
+  ready.value = d.ready >= 0 && d.ready < 4 ? String(Math.round(d.ready)) : '';
+  const seen = load('dabs', {}), clean = load('cleaned', null);
+  rows('dStats', [
+    ['Dabs insgesamt', d.total == null ? null : Math.round(d.total).toLocaleString('de')],
+    ['Dabs pro Tag', d.perDay == null ? null : d.perDay.toLocaleString('de', { maximumFractionDigits: 1 })],
+    ['Heute mit dieser Seite', seen.day === today() ? seen.n : 0],
+    ['Heizzeit insgesamt', d.heatTime == null ? null : `${(d.heatTime / 3600).toLocaleString('de', { maximumFractionDigits: 1 })} Std.`],
+    ['Seit letzter Reinigung', clean == null || d.total == null ? null : `${Math.max(0, Math.round(d.total - clean))} Dabs`],
+  ]);
+  $('btnCleaned').hidden = d.total == null;
+  rows('dDevice', [
+    ['Name', info.name],
+    ['Kammer', { 0: 'Keine erkannt', 1: 'Classic', 2: 'XL', 3: '3D' }[info.chamber] ?? info.chamber],
+    ['Firmware', d.firmware],
+    ['In Betrieb seit', d.born?.toLocaleDateString('de')],
+  ]);
+}
+
+// Einstellung schreiben; danach zeigt die Seite, was das Gerät wirklich meldet.
+async function setting(label, fn, message = 'Einstellung wurde nicht übernommen.') {
+  log(`Tipp: ${label}`);
+  const target = peak;
+  if (!target) return false;
+  const ok = await act(() => fn(target), message);
+  if (target === peak) await loadDevice();
+  return ok;
+}
+const onSlide = (id, label, fn) => {
+  const f = $(id).querySelector('input');
+  f.onchange = async () => { const v = +f.value; await setting(`${label} ${v}`, (p) => fn(p, v)); delete f.dataset.busy; renderDevice(); };
+};
+onSlide('cBright', 'Helligkeit', (p, v) => p.setBrightness(Math.round(v * 2.55)));
+onSlide('cBoostTemp', 'Boost-Temperatur', (p, v) => p.setBoost('boostTemp', v));
+onSlide('cBoostTime', 'Boost-Zeit', (p, v) => p.setBoost('boostTime', v));
+$('btnSaver').onclick = () => { const on = !(more?.maxCharge < 100); setting(`Akku schonen ${on ? 'an' : 'aus'}`, (p) => p.setMaxCharge(on ? 80 : 100)); };
+$('btnShowBattery').onclick = () => {
+  if (isHeating(status.state)) return notice('Das geht während des Heizens nicht.');
+  setting('Akkustand zeigen', (p) => p.showBattery());
+};
+$('cReady').querySelector('select').onchange = async (e) => {
+  const v = e.target.value === '' ? null : +e.target.value;
+  if (v != null && !(await ask('Ready Mode einschalten?', `Der Peak Pro heizt dann ohne Rückfrage auf ${deg(profiles[v].temp)} °${unit}, sobald du ihn vom Power Dock nimmst.`, [['Einschalten', true]]))) return renderDevice();
+  setting(`Ready Mode ${v ?? 'aus'}`, (p) => p.setReady(v));
+};
+$('btnCleaned').onclick = () => { store('cleaned', more.total); renderDevice(); };
+$('btnRename').onclick = async () => {
+  const name = await ask('Peak Pro umbenennen', 'Der Name erscheint auch in der Bluetooth-Liste.', [['Speichern', true]], info.name);
+  if (!name || name === info.name) return;
+  const short = clip(name, 29);
+  if (await setting('Umbenennen', (p) => p.rename(short))) { info.name = short; render(); renderDevice(); }
+};
+const powerDown = async (title, text, label, fn) => {
+  if (isHeating(status.state)) return notice('Der Peak Pro heizt noch. Tippe erst auf „Stopp“.');
+  if (!(await ask(title, text, [[label, true, 'stop']]))) return;
+  log(`Tipp: ${label}`);
+  leaving = true;
+  if (!(await act(() => fn(peak), 'Der Befehl kam nicht an.'))) leaving = false;
+};
+$('btnSleep').onclick = () => powerDown('Schlafmodus?', 'Die Lichter gehen aus. Mit der Taste weckst du den Peak Pro wieder.', 'Schlafen legen', (p) => p.sleep());
+$('btnOff').onclick = () => powerDown('Peak Pro ausschalten?', 'Einschalten geht danach nur mit der Taste am Gerät.', 'Ausschalten', (p) => p.off());
+
 addEventListener('pagehide', () => peak?.disconnect());
 
 if (!navigator.bluetooth) {
@@ -864,7 +1569,7 @@ if (!navigator.bluetooth) {
   <p id="cError" role="alert" hidden></p>
   <button id="btnConnect" class="pill primary big">Verbinden</button>
   <div class="row"><button id="btnAll" class="link">Alle Geräte anzeigen</button><button class="link openLog">Debug-Log</button></div>
-  <p class="fine">Version 1.2.1. Inoffiziell, nicht mit Puffco verbunden.</p>
+  <p class="fine">Version 2.0.0. Inoffiziell, nicht mit Puffco verbunden.</p>
 </section>
 
 <main id="main">
@@ -874,6 +1579,9 @@ if (!navigator.bluetooth) {
     <span id="battery" class="pill static"><i><b></b></i><span></span></span>
   </header>
 
+  <p id="notice" role="status"><span></span><button id="btnUndo" class="link" hidden>Rückgängig</button></p>
+
+  <section class="page" id="pStart">
   <div id="dial">
     <svg viewBox="0 0 300 260" aria-hidden="true">
       <defs>
@@ -892,23 +1600,89 @@ if (!navigator.bluetooth) {
     </div>
   </div>
 
-  <div id="profiles" role="radiogroup" aria-label="Heizprofile"></div>
-
-  <div id="toggles">
-    <button id="btnLantern" class="toggle" role="switch" aria-checked="false">Laterne<i></i></button>
-    <button id="btnStealth" class="toggle" role="switch" aria-checked="false">Stealth<i></i></button>
-  </div>
-
-  <footer>
-    <p id="notice" role="status"></p>
+    <div id="profiles" role="radiogroup" aria-label="Heizprofile"></div>
     <div id="idleActions"><button id="btnStart" class="pill primary big">Starten</button></div>
     <div id="heatActions" hidden>
       <button id="btnBoost" class="pill big">Boost</button>
       <button id="btnStop" class="pill stop big">Stopp</button>
     </div>
-    <button class="link openLog">Debug-Log</button>
-  </footer>
+  </section>
+
+  <section class="page scroll" id="pLibrary" hidden>
+    <h2>Meine Sammlung</h2>
+    <p class="hint">Hier speicherst du beliebig viele Profile in diesem Browser und lädst sie auf einen der vier Plätze am Peak Pro.</p>
+    <div class="row"><button id="libNew" class="pill">Neues Profil</button><button id="libBackup" class="pill">Alle vier sichern</button></div>
+    <div id="library"></div>
+  </section>
+
+  <section class="page scroll" id="pLight" hidden>
+    <h2>Licht</h2>
+    <button id="btnLantern" class="toggle" role="switch" aria-checked="false">Laterne<i></i></button>
+    <button id="btnLanternLight" class="line"><span>Farbe der Laterne</span><span class="dot"></span></button>
+    <button id="btnStealth" class="toggle" role="switch" aria-checked="false">Stealth (alle Lichter aus)<i></i></button>
+    <label class="card" id="cBright">Helligkeit <output></output><input type="range" min="0" max="100" step="5"></label>
+    <h2>Licht der Profile</h2>
+    <div id="lightProfiles"></div>
+  </section>
+
+  <section class="page scroll" id="pDevice" hidden>
+    <h2>Akku</h2>
+    <dl id="dBattery"></dl>
+    <button id="btnSaver" class="toggle" role="switch" aria-checked="false">Akku schonen (bis 80 % laden)<i></i></button>
+    <button id="btnShowBattery" class="line">Akkustand am Gerät anzeigen</button>
+    <h2>Boost</h2>
+    <label class="card" id="cBoostTemp">Temperatur <output></output><input type="range" min="0" max="20" step="1"></label>
+    <label class="card" id="cBoostTime">Zeit <output></output><input type="range" min="0" max="60" step="5"></label>
+    <h2>Ready Mode</h2>
+    <label class="card" id="cReady">Beim Abheben vom Power Dock starten<select></select></label>
+    <p class="hint">Der Peak Pro heizt dann von selbst, sobald du ihn vom Dock nimmst.</p>
+    <h2>Statistik</h2>
+    <dl id="dStats"></dl>
+    <button id="btnCleaned" class="line">Kammer gereinigt, Zähler auf null</button>
+    <h2>Gerät</h2>
+    <dl id="dDevice"></dl>
+    <button id="btnRename" class="line">Umbenennen</button>
+    <button id="btnTempUnit" class="line"><span>Temperatureinheit</span><b></b></button>
+    <button id="btnSleep" class="line">Schlafmodus</button>
+    <button id="btnOff" class="line danger">Ausschalten</button>
+    <button class="line openLog">Debug-Log</button>
+    <p class="fine">Version 2.0.0. Inoffiziell, nicht mit Puffco verbunden.</p>
+  </section>
+
+  <nav aria-label="Bereiche">
+    <button data-page="pStart" aria-current="page"><svg viewBox="0 0 24 24"><path d="M6.3 17.7a8 8 0 1 1 11.4 0M12 12l3-4"/></svg>Start</button>
+    <button data-page="pLibrary"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Sammlung</button>
+    <button data-page="pLight"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0V16h-7z"/></svg>Licht</button>
+    <button data-page="pDevice"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>Gerät</button>
+  </nav>
 </main>
+
+<dialog id="editor" aria-labelledby="edTitle">
+  <form method="dialog">
+    <header><button type="button" id="edCancel" class="pill">Abbrechen</button><b id="edTitle"></b><button type="submit" id="edSave" class="pill primary">Speichern</button></header>
+    <div class="edBody">
+      <p id="edError" role="alert" hidden></p>
+      <div id="edHeat">
+        <label class="card">Name<input id="edName" type="text" maxlength="31" autocomplete="off"></label>
+        <label class="card">Temperatur <output id="edTempOut"></output><span class="step"><button type="button" data-step="-1" data-for="edTemp" aria-label="Kühler">−</button><input id="edTemp" type="range" step="1"><button type="button" data-step="1" data-for="edTemp" aria-label="Heißer">+</button></span></label>
+        <label class="card">Dauer <output id="edTimeOut"></output><span class="step"><button type="button" data-step="-5" data-for="edTime" aria-label="Kürzer">−</button><input id="edTime" type="range" min="15" max="120" step="1"><button type="button" data-step="5" data-for="edTime" aria-label="Länger">+</button></span></label>
+        <label class="card" id="edVaporCard">Dampfmenge<select id="edVapor"></select></label>
+      </div>
+      <div class="card" id="edLight">
+        <label>Lichtprogramm<select id="edMood"></select></label>
+        <div id="edPreview"></div>
+        <div id="edColors"></div>
+        <label id="edTempoRow">Tempo <output id="edTempoOut"></output><input id="edTempo" type="range" min="0" max="100" step="5"></label>
+        <p class="hint" id="edFlash">Achtung: Schnelle Lichtwechsel können bei Epilepsie Anfälle auslösen.</p>
+      </div>
+      <button type="button" id="edToLib" class="line">In die Sammlung kopieren</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ask">
+  <form method="dialog"><h2></h2><p></p><input type="text" autocomplete="off" hidden><div id="askButtons"></div></form>
+</dialog>
 
 <dialog id="log" aria-label="Debug-Log">
   <pre id="logText" tabindex="0"></pre>
