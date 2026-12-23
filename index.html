@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Peak Remote</title>
+<link rel="icon" type="image/png" sizes="128x128" href="data:image/png;base64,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">
+<style>
+:root {
+  --bg: #090909; --panel: #1c1c1c; --panel2: #2a2a2a; --text: #f4f4f4; --dim: #a3a3a3;
+  --green: #00c853; --red: #ee4a35; --glow: #444;
+  font: 15px/1.4 Inter, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  color: var(--text); background: var(--bg); color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { min-height: 100dvh; background: var(--bg); font: inherit; }
+body[data-view="connect"] main, body[data-view="main"] #connect { display: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:disabled { cursor: default; opacity: .4; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.pill { background: var(--panel2); border-radius: 99px; padding: 7px 14px; font-size: 13px; font-weight: 600; }
+.pill:not(.static):not(:disabled):hover { filter: brightness(1.15); }
+.pill.big { width: 100%; padding: 16px; font-size: 16px; }
+.pill.primary { background: var(--green); color: #04160a; }
+.pill.stop { background: var(--red); color: #1c0502; }
+
+/* Verbinden */
+#connect { max-width: 380px; min-height: 100dvh; margin: auto; padding: 32px 24px 20px; display: flex; flex-direction: column; gap: 22px; }
+.mark { width: 132px; margin: auto auto 0; fill: none; stroke-width: 7; stroke-linecap: round; }
+.mark .track { stroke: var(--panel2); }
+.mark .spin { stroke: var(--green); stroke-dasharray: 24 76; transform-origin: center; transform: rotate(-90deg); }
+.busy .mark .spin { animation: spin 1.1s linear infinite; }
+@keyframes spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+#connect h1 { font-size: 23px; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; }
+#cSteps { padding: 16px 18px 16px 38px; background: var(--panel); border-radius: 16px; color: #d6d6d6; display: grid; gap: 10px; margin-bottom: auto; }
+#cSteps li::marker { color: var(--dim); font-weight: 600; }
+#cError { color: #ff9a8c; }
+.fine { font-size: 12px; color: var(--dim); text-align: center; }
+
+#connect { gap: 18px; }
+.row { display: flex; gap: 10px; justify-content: space-around; }
+.link { color: var(--dim); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
+footer .link { display: block; margin: 4px auto -8px; }
+dialog { margin: auto; width: min(94vw, 560px); padding: 14px; border: 0; border-radius: 18px; background: var(--panel); color: var(--text); }
+dialog::backdrop { background: #000b; }
+#logText { height: 62vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, monospace; background: var(--bg); border-radius: 10px; padding: 10px; margin-bottom: 12px; user-select: text; }
+dialog .pill { flex: 1; padding: 13px; }
+
+/* Hauptansicht */
+main { max-width: 440px; height: 100dvh; min-height: 640px; margin: auto; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+header > :first-child { justify-self: start; }
+header > :last-child { justify-self: end; }
+#devName { font-weight: 600; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#battery { display: flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+#battery i { width: 20px; height: 10px; border: 1.5px solid var(--dim); border-radius: 3px; padding: 1px; display: block; }
+#battery b { display: block; height: 100%; width: 0; background: var(--text); border-radius: 1px; }
+#battery.charging b { background: var(--green); }
+#battery.low b { background: var(--red); }
+
+#dial { position: relative; flex: 1 1 260px; min-height: 200px; display: grid; place-items: center; }
+#dial::before { content: ""; position: absolute; width: 230px; height: 230px; border-radius: 50%; background: var(--glow); filter: blur(60px); opacity: .22; transition: background .4s, opacity .4s; }
+.heating #dial::before { opacity: .45; }
+#dial svg { position: relative; height: 100%; max-height: 300px; max-width: 100%; fill: none; stroke-linecap: round; stroke-width: 7; }
+#dial .track { stroke: var(--panel2); }
+#arc { stroke: url(#heat); stroke-dasharray: 0 200; transition: stroke-dasharray .6s; }
+#knob { transform-origin: 150px 150px; transition: transform .6s; }
+#knob circle:first-child { fill: var(--text); }
+#knob circle:last-child { fill: var(--red); }
+#readout { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 14px; gap: 2px; text-align: center; }
+#phase { font-size: 14px; font-weight: 600; }
+#sub { font-size: 13px; color: var(--dim); }
+#btnUnit { font-size: 68px; font-weight: 300; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; display: flex; border-radius: 12px; padding: 0 4px; }
+#btnUnit sup { font-size: 20px; font-weight: 400; letter-spacing: 0; line-height: 1; margin: 12px 0 0 4px; color: var(--dim); min-width: 24px; text-align: left; }
+
+#profiles { display: grid; gap: 7px; }
+.profile { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; padding: 11px 14px; background: var(--panel); border-radius: 14px; text-align: left; box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .2s, background .2s; }
+.profile:not(:disabled):hover { background: #242424; }
+.profile[aria-checked="true"] { background: #262626; box-shadow: inset 0 0 0 1.5px var(--text); opacity: 1; }
+.profile .dot { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff2e; }
+.profile .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile .meta { color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.profile .meta b { color: var(--text); font-weight: 600; font-size: 15px; margin-right: 8px; }
+
+#toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.toggle { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border-radius: 14px; padding: 11px 14px; font-weight: 600; }
+.toggle i { width: 36px; height: 21px; border-radius: 99px; background: #444; position: relative; transition: background .2s; }
+.toggle i::after { content: ""; position: absolute; inset: 2.5px auto auto 2.5px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.toggle[aria-checked="true"] i { background: var(--green); }
+.toggle[aria-checked="true"] i::after { transform: translateX(15px); }
+
+footer > div { display: flex; gap: 8px; }
+#notice { font-size: 13px; color: #ffb4a8; text-align: center; }
+#notice:not(:empty) { padding-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .busy .mark .spin { animation-duration: 4s; } }
+</style>
+<script type="module">
+// Bluetooth-Client für das "Lorax"-Protokoll (Peak Pro mit aktueller Firmware).
+// Protokollwissen aus den Community-Projekten PuffcoBLE und puffcoble-ts (siehe LIESMICH.txt).
+
+const SERVICE = 'e276967f-ea8a-478a-a92e-d78f5dd15dd5';
+const LEGACY_SERVICE = '06caf9c0-74d3-454f-9be9-e30cd999c17a';
+const CHAR = {
+  version: '05434bca-cc7f-4ef6-bbb3-b1c520b9800c',
+  command: '60133d5c-5727-4f2c-9697-d842c5292a3c',
+  reply: '8dc5ec05-8f7d-45ad-99db-3fbde65dbd9c',
+};
+const COMPANY_ID = 3075;
+const HANDSHAKE_KEY = 'ZMZFYlbyb1scoSc3pd1x+w==';
+const OP = { SEED: 0x00, UNLOCK: 0x01, LIMITS: 0x02, READ: 0x10, WRITE: 0x11 };
+const MODE = { SELECT_BEGIN: 3, SELECT_END: 4, START: 7, ABORT: 8, BOOST: 9 };
+const CHUNK = 125;
+
+const STATE = { OFF: 3, SLEEP: 4, IDLE: 5, SELECT: 6, PREHEAT: 7, ACTIVE: 8, FADE: 9 };
+const isHeating = (s) => s === STATE.PREHEAT || s === STATE.ACTIVE;
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+// ---- Debug-Log (nur im Speicher; ohne Schlüssel und Rohdaten) ----
+const lines = [];
+const logEvents = new EventTarget();
+function log(text) {
+  lines.push(`${new Date().toTimeString().slice(0, 8)}.${String(Date.now() % 1000).padStart(3, '0')}  ${text}`);
+  if (lines.length > 600) lines.splice(0, 100);
+  logEvents.dispatchEvent(new Event('line'));
+}
+const logError = (text, e) => log(`${text}: [${[e?.name, e?.code].filter((x) => x != null).join('/')}] ${e?.message ?? e}`);
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function chooseDevice(all = false) {
+  const optionalServices = [SERVICE, LEGACY_SERVICE];
+  if (all) return navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices });
+  return navigator.bluetooth.requestDevice({
+    filters: [
+      { manufacturerData: [{ companyIdentifier: COMPANY_ID }] },
+      { services: [SERVICE] },
+      { services: [LEGACY_SERVICE] },
+    ],
+    optionalServices,
+  });
+}
+
+// Bereits freigegebene Geräte; je nach Chrome-Version nicht verfügbar.
+async function knownDevice() {
+  try { return (await navigator.bluetooth.getDevices())[0] ?? null; } catch { return null; }
+}
+
+// Chrome wartet sonst unbegrenzt auf ein Gerät, das schläft oder außer Reichweite ist.
+function withTimeout(promise, ms) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error('Zeitüberschreitung'), { code: 'TIMEOUT' })), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
+function describe({ op, body }) {
+  const from = op === OP.READ ? 4 : 3;
+  const end = op === OP.WRITE ? body.indexOf(0, 3) : undefined;
+  return op === OP.READ || op === OP.WRITE ? `${op === OP.READ ? 'lesen' : 'schreiben'} ${dec.decode(body.slice(from, end))}` : `0x0${op}`;
+}
+
+class Peak {
+  constructor(device) {
+    this.device = device;
+    this.seq = 0;
+    this.queue = [];
+    this.pending = null;
+    this.running = false;
+    this.connected = false;
+    this.onDisconnect = () => {};
+    this._gone = () => { this.lost = true; log('Gerät hat die Verbindung getrennt'); this._teardown(true); };
+    this._reply = (e) => this._onReply(e.target.value);
+  }
+
+  // Android bricht den ersten Versuch oft ab, deshalb mehrere komplette Anläufe.
+  async connect(onStep = () => {}) {
+    for (let n = 1; ; n++) {
+      log(`--- Versuch ${n} von 3 ---`);
+      try {
+        await this._attempt(onStep);
+        log('Verbunden und angemeldet');
+        return;
+      } catch (e) {
+        logError(`Versuch ${n} gescheitert`, e);
+        this.disconnect();
+        if (n === 3) throw e;
+        onStep(`Neuer Versuch (${n + 1} von 3) …`);
+        await sleep(1500);
+      }
+    }
+  }
+
+  // Führt einen Bluetooth-Schritt aus, protokolliert ihn und wiederholt ihn bei Fehlern.
+  async _step(label, fn, { tries = 3, wait = 400, timeout = 10000 } = {}) {
+    for (let n = 1; ; n++) {
+      const t = Date.now();
+      try {
+        const r = await withTimeout(fn(), timeout);
+        log(`${label}: ok (${Date.now() - t} ms)`);
+        return r;
+      } catch (e) {
+        logError(`${label}: Fehler nach ${Date.now() - t} ms`, e);
+        if (n >= tries || this.lost || e.name === 'NotFoundError') throw e;
+        await sleep(wait);
+      }
+    }
+  }
+
+  async _attempt(onStep) {
+    this.lost = false;
+    this.loading = true;
+    this.timeouts = 0;
+    this.max = CHUNK;
+    this.device.addEventListener('gattserverdisconnected', this._gone);
+    onStep('Verbinde …');
+    const server = await this._step('GATT verbinden', () => this.device.gatt.connect(), { tries: 1, timeout: 20000 });
+    let service;
+    try {
+      service = await this._step('Lorax-Dienst suchen', () => server.getPrimaryService(SERVICE));
+    } catch (e) {
+      if (e.name === 'NotFoundError') throw Object.assign(new Error('Lorax-Dienst fehlt'), { code: 'UNSUPPORTED' });
+      throw e;
+    }
+    this.cmd = await this._step('Befehlskanal', () => service.getCharacteristic(CHAR.command));
+    this.rep = await this._step('Antwortkanal', () => service.getCharacteristic(CHAR.reply));
+    const version = await this._step('Versionskanal', () => service.getCharacteristic(CHAR.version));
+    // Dieses Lesen löst die Kopplung aus. Chrome meldet dabei sofort einen Fehler,
+    // obwohl das Kopplungsfenster noch offen ist: also rund 30 Sekunden weiter versuchen.
+    onStep('Kopplung bestätigen, falls dein Gerät danach fragt …');
+    try {
+      const v = await this._step('Version lesen / koppeln', () => version.readValue(), { tries: 20, wait: 1500, timeout: 30000 });
+      log(`Protokollversion: ${v.byteLength} Bytes`);
+    } catch (e) {
+      throw this.lost ? e : Object.assign(new Error(`Kopplung: ${e.message}`), { code: 'PAIR' });
+    }
+    onStep('Anmelden …');
+    this.rep.addEventListener('characteristicvaluechanged', this._reply);
+    await this._step('Antworten abonnieren', () => this.rep.startNotifications());
+    this.connected = true;
+    try {
+      const l = await this._run(OP.LIMITS);
+      const max = l.length >= 2 ? l[0] | (l[1] << 8) : 0;
+      if (max >= 16) this.max = Math.min(CHUNK, max);
+      log(`Limit des Geräts: ${max}, genutzt: ${this.max}`);
+    } catch (e) {
+      logError('Limits nicht lesbar', e);
+      if (e.code === 'DISCONNECTED') throw e;
+    }
+    await this._unlock();
+  }
+
+  disconnect() {
+    this._teardown(false);
+    this.device.gatt.disconnect(); // bricht auch einen noch laufenden Verbindungsversuch ab
+  }
+
+  _teardown(notify) {
+    const was = this.connected;
+    this.connected = false;
+    this.device.removeEventListener('gattserverdisconnected', this._gone);
+    this.rep?.removeEventListener('characteristicvaluechanged', this._reply);
+    const err = Object.assign(new Error('disconnected'), { code: 'DISCONNECTED' });
+    this.pending?.reject(err);
+    this.queue.splice(0).forEach((q) => q.reject(err));
+    if (notify && was) this.onDisconnect();
+  }
+
+  async _unlock() {
+    const seed = await this._run(OP.SEED);
+    log(`Anmeldung: Startwert mit ${seed.length} Bytes`);
+    if (seed.length < 16) throw Object.assign(new Error('bad seed'), { code: 'AUTH' });
+    const key = Uint8Array.from(atob(HANDSHAKE_KEY), (c) => c.charCodeAt(0));
+    const both = new Uint8Array(32);
+    both.set(key);
+    both.set(seed.subarray(0, 16), 16);
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', both));
+    try { await this._run(OP.UNLOCK, hash.slice(0, 16)); } catch (e) {
+      throw e.code === 'DISCONNECTED' ? e : Object.assign(new Error('auth failed'), { code: 'AUTH' });
+    }
+  }
+
+  // ---- Befehlswarteschlange: immer nur ein Befehl gleichzeitig ----
+  _run(op, body = new Uint8Array(), urgent = false) {
+    if (!this.connected) return Promise.reject(Object.assign(new Error('disconnected'), { code: 'DISCONNECTED' }));
+    return new Promise((resolve, reject) => {
+      this.queue[urgent ? 'unshift' : 'push']({ op, body, resolve, reject });
+      this._pump();
+    });
+  }
+
+  async _pump() {
+    if (this.running) return;
+    this.running = true;
+    while (this.queue.length) {
+      const q = this.queue.shift();
+      try { q.resolve(await this._send(q.op, q.body)); } catch (e) {
+        if (e.code !== 'DISCONNECTED') logError(`Befehl ${describe(q)}`, e);
+        q.reject(e);
+      }
+    }
+    this.running = false;
+  }
+
+  async _send(op, body) {
+    const seq = (this.seq = (this.seq + 1) & 0xffff);
+    const frame = new Uint8Array(3 + body.length);
+    frame.set([seq & 255, seq >> 8, op]);
+    frame.set(body, 3);
+    let timer;
+    const answer = new Promise((resolve, reject) => {
+      this.pending = { seq, resolve, reject };
+      timer = setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), 3000);
+    });
+    answer.catch(() => {});
+    try {
+      await (this.cmd.properties.write ? this.cmd.writeValueWithResponse(frame) : this.cmd.writeValueWithoutResponse(frame));
+      return await answer;
+    } finally {
+      clearTimeout(timer);
+      this.pending = null;
+    }
+  }
+
+  _onReply(view) {
+    if (view.byteLength < 3 || !this.pending || view.getUint16(0, true) !== this.pending.seq) return;
+    const status = view.getUint8(2);
+    if (status) this.pending.reject(Object.assign(new Error(`status ${status}`), { code: 'STATUS', status }));
+    else this.pending.resolve(new Uint8Array(view.buffer.slice(view.byteOffset + 3, view.byteOffset + view.byteLength)));
+  }
+
+  // ---- Lesen / Schreiben ----
+  read(path, size, offset = 0) {
+    const p = enc.encode(path);
+    const body = new Uint8Array(4 + p.length);
+    const v = new DataView(body.buffer);
+    v.setUint16(0, offset, true);
+    v.setUint16(2, size, true);
+    body.set(p, 4);
+    return this._run(OP.READ, body);
+  }
+
+  async readAll(path) {
+    const out = [];
+    while (out.length < 8192) {
+      const part = await this.read(path, this.max, out.length);
+      out.push(...part);
+      if (part.length < this.max) break;
+    }
+    return new Uint8Array(out);
+  }
+
+  writeByte(path, value, urgent = false) {
+    const p = enc.encode(path);
+    const body = new Uint8Array(3 + p.length + 2);
+    body.set(p, 3);
+    body[body.length - 1] = value;
+    return this._run(OP.WRITE, body, urgent);
+  }
+
+  // Peak Pro liefert Kommazahlen; einige Firmwares liefern skalierte Ganzzahlen.
+  async number(path, { min, max, scale }) {
+    const b = await this.read(path, 4);
+    if (b.length < 4) return null;
+    const v = new DataView(b.buffer);
+    const f = v.getFloat32(0, true);
+    if (f === 0 || (Math.abs(f) > 1e-6 && f >= min && f <= max)) return f;
+    const i = v.getUint32(0, true) / scale;
+    return i >= min && i <= max ? i : null;
+  }
+
+  // Ein fehlender Einzelwert ist kein Grund abzubrechen, eine tote Verbindung schon.
+  async soft(promise) {
+    try {
+      const r = await promise;
+      this.timeouts = 0;
+      return r;
+    } catch (e) {
+      if (e.code === 'STATUS') return null;
+      // Beim Laden darf ein unbekannter Wert unbeantwortet bleiben, drei in Folge nicht.
+      if (e.code === 'TIMEOUT' && this.loading && ++this.timeouts < 3) return null;
+      throw e;
+    }
+  }
+
+  byte(path) { return this.read(path, 1).then((b) => (b.length ? b[0] : null)); }
+  temp(path) { return this.number(path, { min: -40, max: 600, scale: 10 }); }
+  secs(path, scale = 200) { return this.number(path, { min: 0, max: 3600, scale }); }
+
+  // ---- Gerätefunktionen ----
+  async profile(slot) {
+    const base = `/u/app/hc/${slot}/`;
+    const name = await this.soft(this.read(base + 'name', this.max));
+    const temp = await this.soft(this.temp(base + 'temp'));
+    const time = await this.soft(this.secs(base + 'time'));
+    const color = await this.soft(this.readAll(base + 'colr'));
+    return {
+      slot,
+      name: (name ? dec.decode(name).replace(/\0[\s\S]*$/, '').trim() : '') || `Profil ${slot + 1}`,
+      temp, time,
+      colors: color ? parseColors(color) : [],
+    };
+  }
+
+  async info() {
+    const name = await this.soft(this.read('/u/sys/name', this.max));
+    return {
+      name: (name && dec.decode(name).replace(/\0[\s\S]*$/, '').trim()) || this.device.name || 'Peak Pro',
+      chamber: await this.soft(this.byte('/p/htr/chmt')),
+      lantern: (await this.soft(this.byte('/p/app/ltrn/cmd'))) === 1,
+      stealth: (await this.soft(this.byte('/u/app/ui/stlm'))) === 1,
+    };
+  }
+
+  async status() {
+    const s = {
+      state: await this.byte('/p/app/stat/id'),
+      temp: await this.soft(this.temp('/p/app/htr/temp')),
+      slot: await this.soft(this.byte('/p/app/hcs')),
+      battery: await this.soft(this.number('/p/bat/soc', { min: 0, max: 100, scale: 100 })),
+      charge: await this.soft(this.byte('/p/bat/chg/stat')),
+    };
+    if (s.state === STATE.ACTIVE) {
+      s.elapsed = await this.soft(this.secs('/p/app/stat/elap'));
+      s.total = await this.soft(this.secs('/p/app/stat/tott'));
+    }
+    return s;
+  }
+
+  async select(slot) {
+    await this.writeByte('/p/app/mc', MODE.SELECT_BEGIN);
+    await this.writeByte('/p/app/hcs', slot);
+    await this.writeByte('/p/app/mc', MODE.SELECT_END);
+  }
+  start() { return this.writeByte('/p/app/mc', MODE.START); }
+  stop() { return this.writeByte('/p/app/mc', MODE.ABORT, true); }
+  boost() { return this.writeByte('/p/app/mc', MODE.BOOST); }
+  lantern(on) { return this.writeByte('/p/app/ltrn/cmd', on ? 1 : 0); }
+  stealth(on) { return this.writeByte('/u/app/ui/stlm', on ? 1 : 0); }
+}
+
+// ---- Profilfarben: neuere Firmware speichert CBOR, ältere 8 Rohbytes ----
+const hex = (b, i = 0) => '#' + [b[i], b[i + 1], b[i + 2]].map((x) => x.toString(16).padStart(2, '0')).join('');
+
+function parseColors(bytes) {
+  try {
+    const root = cbor(bytes);
+    if (root && typeof root === 'object') {
+      const found = findColors(root);
+      if (found.length) return found;
+    }
+  } catch { /* kein CBOR */ }
+  return bytes.length === 8 && bytes[3] === 0 ? [hex(bytes)] : [];
+}
+
+function findColors(node) {
+  if (!node || typeof node !== 'object' || node instanceof Uint8Array) return [];
+  for (const [key, val] of Object.entries(node)) {
+    if (key === 'color' || key === 'userColors') {
+      const parts = val instanceof Uint8Array ? [val] : Array.isArray(val) ? val.filter((x) => x instanceof Uint8Array) : [];
+      const out = parts.flatMap((p) => Array.from({ length: Math.floor(p.length / 3) }, (_, i) => hex(p, i * 3)));
+      const n = val instanceof Uint8Array && node.colorLen > 0 ? node.colorLen : out.length;
+      if (out.length) return out.slice(0, n);
+    }
+  }
+  for (const val of Object.values(node)) {
+    const out = findColors(val);
+    if (out.length) return out;
+  }
+  return [];
+}
+
+function cbor(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let p = 0;
+  const BREAK = Symbol('break');
+  const half = (h) => {
+    const e = (h >> 10) & 31, m = h & 1023, s = h & 0x8000 ? -1 : 1;
+    return e === 0 ? s * m * 2 ** -24 : e === 31 ? (m ? NaN : s * Infinity) : s * (1 + m / 1024) * 2 ** (e - 15);
+  };
+  const item = () => {
+    const first = v.getUint8(p++), major = first >> 5, low = first & 31;
+    if (major === 7) {
+      if (low === 31) return BREAK;
+      if (low === 25) { p += 2; return half(v.getUint16(p - 2)); }
+      if (low === 26) { p += 4; return v.getFloat32(p - 4); }
+      if (low === 27) { p += 8; return v.getFloat64(p - 8); }
+      if (low === 24) p++;
+      return low === 21 ? true : low === 20 ? false : null;
+    }
+    let n = low;
+    if (low === 24) n = v.getUint8(p++);
+    else if (low === 25) { n = v.getUint16(p); p += 2; }
+    else if (low === 26) { n = v.getUint32(p); p += 4; }
+    else if (low === 27) { n = Number(v.getBigUint64(p)); p += 8; }
+    else if (low === 31) n = Infinity;
+    else if (low > 27) throw new Error('cbor');
+    if (major === 0) return n;
+    if (major === 1) return -1 - n;
+    if (major === 6) return item();
+    if (major === 2 || major === 3) {
+      if (n === Infinity || p + n > b.length) throw new Error('cbor');
+      const s = b.slice(p, p + n);
+      p += n;
+      return major === 2 ? s : dec.decode(s);
+    }
+    const out = major === 4 ? [] : {};
+    for (let i = 0; i < n; i++) {
+      const k = item();
+      if (k === BREAK) break;
+      if (major === 4) out.push(k); else out[k] = item();
+    }
+    return out;
+  };
+  return item();
+}
+
+
+const $ = (id) => document.getElementById(id);
+const DIAL = { min: 150, max: 330 }; // °C, Anzeigebereich des Bogens
+const FALLBACK = ['#3b82f6', '#22c55e', '#ef4444', '#f4f4f4'];
+
+let peak = null, device = null, profiles = [], info = {}, status = {}, epoch = 0, fails = 0;
+let selecting = false, starting = false, leaving = false;
+let unit = localStorage.getItem('unit') === 'F' ? 'F' : 'C';
+
+const deg = (c) => (c == null ? '–' : Math.round(unit === 'F' ? c * 1.8 + 32 : c));
+const clock = (s) => (s == null ? '–' : `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`);
+const colors = (p) => (p.colors.length ? p.colors : [FALLBACK[p.slot]]);
+
+// ---------- Verbinden ----------
+function showConnect(error = '') {
+  document.body.dataset.view = 'connect';
+  document.body.classList.remove('busy');
+  $('cTitle').textContent = 'Mit deinem Peak Pro verbinden';
+  $('cError').textContent = error;
+  $('cError').hidden = !error;
+  $('btnConnect').disabled = false;
+  $('btnAll').disabled = false;
+  $('btnConnect').textContent = device ? `${device.name || 'Gerät'} verbinden` : 'Verbinden';
+}
+
+function explain(e) {
+  if (e.code === 'UNSUPPORTED') return 'Dieses Gerät nutzt eine ältere Firmware. Aktualisiere den Peak Pro einmal über die Puffco-App und versuche es dann erneut.';
+  if (e.code === 'AUTH') return 'Der Peak Pro hat die Anmeldung abgelehnt. Schalte ihn aus und wieder ein und versuche es erneut.';
+  if (e.code === 'PAIR' || e.name === 'SecurityError' || e.name === 'NotAllowedError') return 'Die Kopplung wurde nicht erlaubt. Halte die Taste, bis der Ring blau leuchtet, und bestätige die Kopplung am Handy.';
+  return 'Keine Verbindung. Prüfe, ob der Peak Pro wach und in der Nähe ist und die Puffco-App beendet ist.';
+}
+
+async function connect(all = false) {
+  $('btnConnect').disabled = $('btnAll').disabled = true;
+  $('cError').hidden = true;
+  let next;
+  try {
+    if (all || !device) {
+      log(all ? 'Auswahl: alle Geräte' : 'Auswahl: nur Peak');
+      device = await chooseDevice(all);
+    }
+    log(`Gerät: ${device.name ?? 'ohne Namen'}`);
+    document.body.classList.add('busy');
+    next = new Peak(device);
+    await next.connect((text) => { $('cTitle').textContent = text; });
+    $('cTitle').textContent = 'Lade Profile …';
+    const nextInfo = await next.info();
+    const list = [];
+    for (let i = 0; i < 4; i++) list.push(await next.profile(i));
+    const first = await next.status();
+    if (!next.connected) throw new Error('Verbindung beim Laden verloren');
+    next.loading = false;
+    log(`Geladen: Status ${first.state}, Kammer ${nextInfo.chamber}, Akku ${first.battery}, Profil ${first.slot}; ` + list.map((p) => `${p.temp ?? '?'}°/${p.time ?? '?'}s/${p.colors.length}F`).join(', '));
+    [peak, info, profiles, status, fails] = [next, nextInfo, list, first, 0];
+    selecting = starting = leaving = false;
+    peak.onDisconnect = () => lost(next);
+    buildProfiles();
+    notice('');
+    render();
+    document.body.dataset.view = 'main';
+    document.body.classList.remove('busy');
+    poll(next);
+  } catch (e) {
+    next?.disconnect();
+    logError('Verbinden abgebrochen', e);
+    if (e.name === 'NotFoundError' && !next) {
+      device = null;
+      const off = navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability());
+      return showConnect(off ? 'Bluetooth ist ausgeschaltet. Schalte es am Handy ein.' : 'Kein Gerät ausgewählt.');
+    }
+    showConnect(explain(e));
+  }
+}
+
+function lost(which) {
+  if (which !== peak) return;
+  peak = null;
+  showConnect(leaving ? '' : 'Die Verbindung wurde getrennt. Ein laufender Heizzyklus läuft am Gerät weiter; stoppen kannst du ihn dort mit der Taste.');
+}
+
+// ---------- Status abfragen ----------
+async function poll(mine) {
+  while (mine === peak && mine.connected) {
+    const at = epoch;
+    try {
+      const s = await mine.status();
+      fails = 0;
+      if (at === epoch && mine === peak) { status = s; render(); }
+    } catch (e) {
+      if (e.code === 'DISCONNECTED') return;
+      if (++fails >= 4) { mine.disconnect(); lost(mine); return; }
+    }
+    await new Promise((r) => setTimeout(r, isHeating(status.state) ? 400 : 900));
+  }
+}
+
+// ---------- Anzeige ----------
+function buildProfiles() {
+  $('profiles').replaceChildren(...profiles.map((p) => {
+    const b = document.createElement('button');
+    b.className = 'profile';
+    b.setAttribute('role', 'radio');
+    b.innerHTML = '<span class="dot"></span><span class="name"></span><span class="meta"><b></b><span></span></span>';
+    const c = colors(p);
+    b.querySelector('.dot').style.background = c.length > 1 ? `conic-gradient(${[...c, c[0]].join(',')})` : c[0];
+    b.querySelector('.name').textContent = p.name;
+    b.querySelector('.meta span').textContent = clock(p.time);
+    b.onclick = () => select(p.slot);
+    return b;
+  }));
+}
+
+function render() {
+  const heating = isHeating(status.state);
+  const p = profiles[status.slot];
+  document.body.classList.toggle('heating', heating);
+  document.documentElement.style.setProperty('--glow', p ? colors(p)[0] : '#444');
+  $('devName').textContent = info.name;
+
+  const pct = status.battery == null ? null : Math.round(status.battery);
+  $('battery').lastElementChild.textContent = pct == null ? '–' : `${pct} %`;
+  $('battery').querySelector('b').style.width = `${pct ?? 0}%`;
+  const charging = status.charge === 0 || status.charge === 1;
+  $('battery').classList.toggle('charging', charging);
+  $('battery').classList.toggle('low', !charging && pct != null && pct <= 15);
+  $('battery').title = charging ? 'Wird geladen' : 'Akkustand';
+
+  const live = heating || status.state === STATE.FADE;
+  const shown = live ? status.temp : p?.temp;
+  $('big').textContent = deg(shown);
+  $('unit').textContent = `°${unit}`;
+  let phase = p?.name ?? 'Kein Profil gewählt', sub = p ? `${clock(p.time)} Min.` : '';
+  if (status.state === STATE.PREHEAT) { phase = 'Heizt auf'; sub = `Ziel ${deg(p?.temp)} °${unit}`; }
+  if (status.state === STATE.ACTIVE) {
+    phase = 'Bereit';
+    sub = status.total != null && status.elapsed != null ? `Noch ${clock(Math.max(0, status.total - status.elapsed))}` : p?.name ?? '';
+  }
+  if (status.state === STATE.FADE) { phase = 'Kühlt ab'; sub = p?.name ?? ''; }
+  $('phase').textContent = phase;
+  $('sub').textContent = sub;
+
+  const f = shown == null ? 0 : Math.min(1, Math.max(0, (shown - DIAL.min) / (DIAL.max - DIAL.min)));
+  $('arc').style.strokeDasharray = `${f * 100} 200`;
+  $('arc').style.opacity = f ? 1 : 0;
+  $('knob').style.transform = `rotate(${f * 270}deg)`;
+
+  [...$('profiles').children].forEach((b, i) => {
+    b.setAttribute('aria-checked', i === status.slot);
+    b.disabled = heating || selecting || starting;
+    b.querySelector('.meta b').textContent = `${deg(profiles[i].temp)}°`;
+  });
+  $('btnLantern').setAttribute('aria-checked', info.lantern);
+  $('btnStealth').setAttribute('aria-checked', info.stealth);
+  $('idleActions').hidden = heating;
+  $('heatActions').hidden = !heating;
+  $('btnBoost').disabled = status.state !== STATE.ACTIVE;
+  const noChamber = info.chamber === 0;
+  $('btnStart').disabled = !p || selecting || starting || noChamber;
+  $('btnStart').textContent = starting ? 'Startet …' : noChamber ? 'Keine Kammer erkannt' : 'Starten';
+}
+
+let noticeTimer;
+function notice(text) {
+  clearTimeout(noticeTimer);
+  $('notice').textContent = text;
+  if (text) noticeTimer = setTimeout(() => { $('notice').textContent = ''; }, 6000);
+}
+
+// ---------- Aktionen ----------
+async function act(fn, message) {
+  try { await fn(); return true; } catch (e) {
+    if (e.code !== 'DISCONNECTED') { logError(message, e); notice(message); }
+    return false;
+  } finally { epoch++; }
+}
+
+async function select(slot) {
+  if (slot === status.slot || selecting) return;
+  const before = status.slot, target = peak;
+  selecting = true; epoch++;
+  status = { ...status, slot };
+  render();
+  const ok = await act(() => target.select(slot), 'Profil konnte nicht geladen werden.');
+  selecting = false;
+  if (!ok) status = { ...status, slot: before };
+  render();
+}
+
+async function start() {
+  const target = peak;
+  starting = true; notice(''); render();
+  if (await act(() => target.start(), 'Start fehlgeschlagen. Versuche es erneut.')) {
+    // Erst als gestartet zeigen, wenn das Gerät es selbst meldet.
+    const until = Date.now() + 5000;
+    while (target === peak && !isHeating(status.state) && Date.now() < until) await new Promise((r) => setTimeout(r, 100));
+    if (target === peak && !isHeating(status.state)) notice('Der Peak Pro hat nicht gestartet. Prüfe Akku und Kammer.');
+  }
+  starting = false;
+  if (peak) render();
+}
+
+async function toggle(key, message) {
+  const target = peak, on = !info[key];
+  if (await act(() => target[key](on), message)) info[key] = on;
+  if (peak) render();
+}
+
+$('btnConnect').onclick = () => connect();
+$('btnAll').onclick = () => connect(true);
+
+// ---------- Debug-Log ----------
+const logText = () => lines.join('\n');
+const showLog = () => { $('logText').textContent = logText(); $('logText').scrollTop = 1e9; };
+logEvents.addEventListener('line', () => { if ($('log').open) showLog(); });
+document.querySelectorAll('.openLog').forEach((b) => { b.onclick = () => { $('log').showModal(); showLog(); }; });
+$('logClose').onclick = () => $('log').close();
+$('logCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(logText()); $('logCopy').textContent = 'Kopiert'; } catch {
+    getSelection().selectAllChildren($('logText'));
+    $('logCopy').textContent = 'Text markiert';
+  }
+  setTimeout(() => { $('logCopy').textContent = 'Kopieren'; }, 2000);
+};
+addEventListener('error', (e) => log(`Skriptfehler: ${e.message}`));
+addEventListener('unhandledrejection', (e) => logError('Unbehandelter Fehler', e.reason));
+document.addEventListener('visibilitychange', () => log(document.hidden ? 'Seite im Hintergrund' : 'Seite sichtbar'));
+log('Peak Remote 1.1.0');
+log(navigator.userAgent);
+log(`https: ${isSecureContext}, Web Bluetooth: ${!!navigator.bluetooth}`);
+$('btnDisconnect').onclick = () => { leaving = true; const p = peak; p.disconnect(); lost(p); };
+$('btnStart').onclick = start;
+$('btnStop').onclick = () => act(() => peak.stop(), 'Stopp nicht bestätigt. Halte die Taste am Gerät gedrückt, um abzubrechen.');
+$('btnBoost').onclick = () => act(() => peak.boost(), 'Boost fehlgeschlagen.');
+$('btnLantern').onclick = () => toggle('lantern', 'Laterne konnte nicht geschaltet werden.');
+$('btnStealth').onclick = () => toggle('stealth', 'Stealth konnte nicht geschaltet werden.');
+$('btnUnit').onclick = () => { unit = unit === 'C' ? 'F' : 'C'; localStorage.setItem('unit', unit); render(); };
+addEventListener('pagehide', () => peak?.disconnect());
+
+if (!navigator.bluetooth) {
+  showConnect('Dieser Browser unterstützt kein Web Bluetooth. Öffne diese Seite direkt in Chrome (nicht in Samsung Internet oder innerhalb einer anderen App).');
+  $('btnConnect').disabled = $('btnAll').disabled = true;
+} else {
+  navigator.bluetooth.getAvailability?.().then((on) => log(`Bluetooth eingeschaltet: ${on}`), (e) => logError('Bluetooth-Status', e));
+  // Bekanntes Gerät anbieten, aber nicht ungefragt verbinden.
+  knownDevice().then((d) => {
+    log(`Bekanntes Gerät: ${d ? d.name ?? 'ohne Namen' : 'keins'}`);
+    if (d && !device && !$('btnConnect').disabled) { device = d; showConnect(); }
+  });
+}
+</script>
+</head>
+<body data-view="connect">
+
+<section id="connect">
+  <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="46" pathLength="100" class="track"/>
+    <circle cx="60" cy="60" r="46" pathLength="100" class="spin"/>
+  </svg>
+  <h1 id="cTitle">Mit deinem Peak Pro verbinden</h1>
+  <ol id="cSteps">
+    <li>Beende die Puffco-App ganz (Einstellungen → Apps → Puffco → Stopp erzwingen). Bluetooth bleibt an.</li>
+    <li>Halte die Taste am Peak Pro gedrückt, bis der Lichtring blau leuchtet.</li>
+    <li>Tippe auf „Verbinden“ und wähle dein Gerät aus.</li>
+  </ol>
+  <p id="cError" role="alert" hidden></p>
+  <button id="btnConnect" class="pill primary big">Verbinden</button>
+  <div class="row"><button id="btnAll" class="link">Alle Geräte anzeigen</button><button class="link openLog">Debug-Log</button></div>
+  <p class="fine">Version 1.1.0. Inoffiziell, nicht mit Puffco verbunden.</p>
+</section>
+
+<main id="main">
+  <header>
+    <button id="btnDisconnect" class="pill">Trennen</button>
+    <span id="devName"></span>
+    <span id="battery" class="pill static"><i><b></b></i><span></span></span>
+  </header>
+
+  <div id="dial">
+    <svg viewBox="0 0 300 260" aria-hidden="true">
+      <defs>
+        <linearGradient id="heat" gradientUnits="userSpaceOnUse" x1="35" y1="0" x2="265" y2="0">
+          <stop offset="0" stop-color="#c9d63c"/><stop offset=".5" stop-color="#f3b52e"/><stop offset="1" stop-color="#ee4a35"/>
+        </linearGradient>
+      </defs>
+      <path class="track" pathLength="100" d="M68.7 231.3 A115 115 0 1 1 231.3 231.3"/>
+      <path id="arc" pathLength="100" d="M68.7 231.3 A115 115 0 1 1 231.3 231.3"/>
+      <g id="knob"><circle cx="68.7" cy="231.3" r="10"/><circle cx="68.7" cy="231.3" r="4"/></g>
+    </svg>
+    <div id="readout">
+      <span id="phase"></span>
+      <button id="btnUnit" title="Zwischen °C und °F wechseln"><span id="big"></span><sup id="unit"></sup></button>
+      <span id="sub"></span>
+    </div>
+  </div>
+
+  <div id="profiles" role="radiogroup" aria-label="Heizprofile"></div>
+
+  <div id="toggles">
+    <button id="btnLantern" class="toggle" role="switch" aria-checked="false">Laterne<i></i></button>
+    <button id="btnStealth" class="toggle" role="switch" aria-checked="false">Stealth<i></i></button>
+  </div>
+
+  <footer>
+    <p id="notice" role="status"></p>
+    <div id="idleActions"><button id="btnStart" class="pill primary big">Starten</button></div>
+    <div id="heatActions" hidden>
+      <button id="btnBoost" class="pill big">Boost</button>
+      <button id="btnStop" class="pill stop big">Stopp</button>
+    </div>
+    <button class="link openLog">Debug-Log</button>
+  </footer>
+</main>
+
+<dialog id="log" aria-label="Debug-Log">
+  <pre id="logText" tabindex="0"></pre>
+  <div class="row"><button id="logCopy" class="pill primary">Kopieren</button><button id="logClose" class="pill">Schließen</button></div>
+</dialog>
+</body>
+</html>
