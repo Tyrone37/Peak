@@ -17,12 +17,13 @@
 [hidden] { display: none !important; }
 body { min-height: 100dvh; background: var(--bg); font: inherit; }
 body[data-view="connect"] main, body[data-view="main"] #connect { display: none; }
-button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 button:disabled { cursor: default; opacity: .4; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 
 .pill { background: var(--panel2); border-radius: 99px; padding: 7px 14px; font-size: 13px; font-weight: 600; }
-.pill:not(.static):not(:disabled):hover { filter: brightness(1.15); }
+@media (hover: hover) { .pill:not(.static):not(:disabled):hover { filter: brightness(1.15); } }
+.pill:not(.static):active { filter: brightness(1.25); }
 .pill.big { width: 100%; padding: 16px; font-size: 16px; }
 .pill.primary { background: var(--green); color: #04160a; }
 .pill.stop { background: var(--red); color: #1c0502; }
@@ -62,7 +63,7 @@ header > :last-child { justify-self: end; }
 #battery.low b { background: var(--red); }
 
 #dial { position: relative; flex: 1 1 260px; min-height: 200px; display: grid; place-items: center; }
-#dial::before { content: ""; position: absolute; width: 230px; height: 230px; border-radius: 50%; background: var(--glow); filter: blur(60px); opacity: .22; transition: background .4s, opacity .4s; }
+#dial::before { pointer-events: none; content: ""; position: absolute; width: 230px; height: 230px; border-radius: 50%; background: var(--glow); filter: blur(60px); opacity: .22; transition: background .4s, opacity .4s; }
 .heating #dial::before { opacity: .45; }
 #dial svg { position: relative; height: 100%; max-height: 300px; max-width: 100%; fill: none; stroke-linecap: round; stroke-width: 7; }
 #dial .track { stroke: var(--panel2); }
@@ -70,6 +71,8 @@ header > :last-child { justify-self: end; }
 #knob { transform-origin: 150px 150px; transition: transform .6s; }
 #knob circle:first-child { fill: var(--text); }
 #knob circle:last-child { fill: var(--red); }
+#dial svg, #readout { pointer-events: none; }
+#btnUnit { pointer-events: auto; }
 #readout { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 14px; gap: 2px; text-align: center; }
 #phase { font-size: 14px; font-weight: 600; }
 #sub { font-size: 13px; color: var(--dim); }
@@ -78,8 +81,10 @@ header > :last-child { justify-self: end; }
 
 #profiles { display: grid; gap: 7px; }
 .profile { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; padding: 11px 14px; background: var(--panel); border-radius: 14px; text-align: left; box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .2s, background .2s; }
-.profile:not(:disabled):hover { background: #242424; }
-.profile[aria-checked="true"] { background: #262626; box-shadow: inset 0 0 0 1.5px var(--text); opacity: 1; }
+@media (hover: hover) { .profile:not([aria-disabled="true"]):hover { background: #242424; } }
+.profile:active { background: #303030; }
+.profile[aria-disabled="true"] { opacity: .4; }
+.profile[aria-checked="true"][aria-checked] { background: #262626; box-shadow: inset 0 0 0 1.5px var(--text); opacity: 1; }
 .profile .dot { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff2e; }
 .profile .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .profile .meta { color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -289,7 +294,10 @@ class Peak {
   _run(op, body = new Uint8Array(), urgent = false) {
     if (!this.connected) return Promise.reject(Object.assign(new Error('disconnected'), { code: 'DISCONNECTED' }));
     return new Promise((resolve, reject) => {
-      this.queue[urgent ? 'unshift' : 'push']({ op, body, resolve, reject });
+      const q = { op, body, urgent, resolve, reject };
+      // Reihenfolge: Stopp, dann Bedienung (Schreiben), dann Statusabfragen (Lesen).
+      const at = urgent ? 0 : op === OP.WRITE ? this.queue.findIndex((x) => x.op === OP.READ) : -1;
+      if (at < 0) this.queue.push(q); else this.queue.splice(at, 0, q);
       this._pump();
     });
   }
@@ -412,9 +420,15 @@ class Peak {
     return {
       name: (name && dec.decode(name).replace(/\0[\s\S]*$/, '').trim()) || this.device.name || 'Peak Pro',
       chamber: await this.soft(this.byte('/p/htr/chmt')),
-      lantern: (await this.soft(this.byte('/p/app/ltrn/cmd'))) === 1,
+      lantern: await this.lanternOn(),
       stealth: (await this.soft(this.byte('/u/app/ui/stlm'))) === 1,
     };
+  }
+
+  // Der Schalter selbst ist nur beschreibbar; an ist die Laterne, solange Restzeit läuft.
+  async lanternOn() {
+    const left = await this.soft(this.number('/p/app/ltrn/remt', { min: 0, max: 1e6, scale: 200 }));
+    return left == null ? null : left > 0;
   }
 
   async status() {
@@ -522,11 +536,11 @@ function cbor(b) {
 
 
 const $ = (id) => document.getElementById(id);
-const DIAL = { min: 150, max: 330 }; // °C, Anzeigebereich des Bogens
+const DIAL = { min: 150, max: 350 }; // °C, Anzeigebereich des Bogens
 const FALLBACK = ['#3b82f6', '#22c55e', '#ef4444', '#f4f4f4'];
 
 let peak = null, device = null, profiles = [], info = {}, status = {}, epoch = 0, fails = 0;
-let selecting = false, starting = false, leaving = false;
+let selecting = false, wanted = null, starting = false, leaving = false, asleep = false;
 let unit = localStorage.getItem('unit') === 'F' ? 'F' : 'C';
 
 const deg = (c) => (c == null ? '–' : Math.round(unit === 'F' ? c * 1.8 + 32 : c));
@@ -574,10 +588,11 @@ async function connect(all = false) {
     next.loading = false;
     log(`Geladen: Status ${first.state}, Kammer ${nextInfo.chamber}, Akku ${first.battery}, Profil ${first.slot}; ` + list.map((p) => `${p.temp ?? '?'}°/${p.time ?? '?'}s/${p.colors.length}F`).join(', '));
     [peak, info, profiles, status, fails] = [next, nextInfo, list, first, 0];
-    selecting = starting = leaving = false;
+    selecting = starting = leaving = asleep = false;
+    wanted = null;
     peak.onDisconnect = () => lost(next);
     buildProfiles();
-    notice('');
+    notice(isHeating(first.state) ? 'Der Peak Pro heizt gerade. Mit „Stopp“ brichst du ab.' : '');
     render();
     document.body.dataset.view = 'main';
     document.body.classList.remove('busy');
@@ -602,12 +617,20 @@ function lost(which) {
 
 // ---------- Status abfragen ----------
 async function poll(mine) {
-  while (mine === peak && mine.connected) {
+  for (let n = 1; mine === peak && mine.connected; n++) {
+    if (document.hidden) { await new Promise((r) => setTimeout(r, 1000)); continue; }
     const at = epoch;
     try {
       const s = await mine.status();
       fails = 0;
-      if (at === epoch && mine === peak) { status = s; render(); }
+      const lantern = n % 5 === 0 ? await mine.lanternOn() : null;
+      if (at === epoch && mine === peak && !selecting) {
+        if (s.state !== status.state) log(`Status ${status.state} → ${s.state}, Profil ${s.slot}, ${Math.round(s.temp)} °C`);
+        else if (s.slot !== status.slot) log(`Profil am Gerät: ${status.slot} → ${s.slot}`);
+        status = s;
+        if (lantern != null) info.lantern = lantern;
+        render();
+      }
     } catch (e) {
       if (e.code === 'DISCONNECTED') return;
       if (++fails >= 4) { mine.disconnect(); lost(mine); return; }
@@ -668,10 +691,10 @@ function render() {
 
   [...$('profiles').children].forEach((b, i) => {
     b.setAttribute('aria-checked', i === status.slot);
-    b.disabled = heating || selecting || starting;
+    b.setAttribute('aria-disabled', heating || starting);
     b.querySelector('.meta b').textContent = `${deg(profiles[i].temp)}°`;
   });
-  $('btnLantern').setAttribute('aria-checked', info.lantern);
+  $('btnLantern').setAttribute('aria-checked', !!info.lantern);
   $('btnStealth').setAttribute('aria-checked', info.stealth);
   $('idleActions').hidden = heating;
   $('heatActions').hidden = !heating;
@@ -697,19 +720,35 @@ async function act(fn, message) {
 }
 
 async function select(slot) {
-  if (slot === status.slot || selecting) return;
-  const before = status.slot, target = peak;
-  selecting = true; epoch++;
+  if (isHeating(status.state) || starting) return notice('Während des Heizens lässt sich das Profil nicht wechseln. Tippe erst auf „Stopp“.');
+  if (slot === status.slot && !selecting) return;
+  const target = peak;
+  log(`Tipp: Profil ${slot}`);
+  // Sofort anzeigen; bei schnellem Tippen zählt die letzte Auswahl.
+  const before = status.slot;
+  wanted = slot; epoch++;
   status = { ...status, slot };
-  render();
-  const ok = await act(() => target.select(slot), 'Profil konnte nicht geladen werden.');
-  selecting = false;
-  if (!ok) status = { ...status, slot: before };
-  render();
+  notice(''); render();
+  if (selecting) return;
+  selecting = true;
+  let ok = true;
+  while (ok && wanted !== null && target === peak) {
+    const next = wanted;
+    wanted = null;
+    ok = await act(() => target.select(next), 'Profil konnte nicht geladen werden.');
+    if (ok && wanted === null) {
+      const real = await target.byte('/p/app/hcs').catch(() => next);
+      log(`Profil ${next} gesetzt, Gerät meldet ${real}`);
+      if (wanted === null && real !== next) { ok = false; status = { ...status, slot: real }; notice('Der Peak Pro hat das Profil nicht übernommen. Tippe es noch einmal an.'); }
+    } else if (!ok) status = { ...status, slot: before };
+  }
+  wanted = null; selecting = false; epoch++;
+  if (target === peak) render();
 }
 
 async function start() {
   const target = peak;
+  log(`Tipp: Starten (Profil ${status.slot})`);
   starting = true; notice(''); render();
   if (await act(() => target.start(), 'Start fehlgeschlagen. Versuche es erneut.')) {
     // Erst als gestartet zeigen, wenn das Gerät es selbst meldet.
@@ -723,7 +762,9 @@ async function start() {
 
 async function toggle(key, message) {
   const target = peak, on = !info[key];
-  if (await act(() => target[key](on), message)) info[key] = on;
+  log(`Tipp: ${key} ${on ? 'an' : 'aus'}`);
+  info[key] = on; epoch++; render();
+  if (!(await act(() => target[key](on), message))) info[key] = !on;
   if (peak) render();
 }
 
@@ -745,13 +786,32 @@ $('logCopy').onclick = async () => {
 };
 addEventListener('error', (e) => log(`Skriptfehler: ${e.message}`));
 addEventListener('unhandledrejection', (e) => logError('Unbehandelter Fehler', e.reason));
-document.addEventListener('visibilitychange', () => log(document.hidden ? 'Seite im Hintergrund' : 'Seite sichtbar'));
-log('Peak Remote 1.1.0');
+
+// ---------- Hintergrund: nach einer Minute freigeben, damit nichts unbemerkt weiterläuft ----------
+let hideTimer;
+async function release() {
+  const p = peak;
+  if (!document.hidden || !p) return;
+  const state = await p.byte('/p/app/stat/id').catch(() => null);
+  if (!document.hidden || p !== peak) return;
+  if (isHeating(state)) { hideTimer = setTimeout(release, 30000); return; }
+  log('Im Hintergrund: Verbindung freigegeben');
+  asleep = leaving = true;
+  p.disconnect();
+  lost(p);
+}
+document.addEventListener('visibilitychange', () => {
+  log(document.hidden ? 'Seite im Hintergrund' : 'Seite sichtbar');
+  clearTimeout(hideTimer);
+  if (document.hidden) hideTimer = setTimeout(release, 60000);
+  else if (asleep && device && !peak) { asleep = false; connect(); }
+});
+log('Peak Remote 1.2.0');
 log(navigator.userAgent);
 log(`https: ${isSecureContext}, Web Bluetooth: ${!!navigator.bluetooth}`);
 $('btnDisconnect').onclick = () => { leaving = true; const p = peak; p.disconnect(); lost(p); };
 $('btnStart').onclick = start;
-$('btnStop').onclick = () => act(() => peak.stop(), 'Stopp nicht bestätigt. Halte die Taste am Gerät gedrückt, um abzubrechen.');
+$('btnStop').onclick = () => log('Tipp: Stopp') ?? act(() => peak.stop(), 'Stopp nicht bestätigt. Halte die Taste am Gerät gedrückt, um abzubrechen.');
 $('btnBoost').onclick = () => act(() => peak.boost(), 'Boost fehlgeschlagen.');
 $('btnLantern').onclick = () => toggle('lantern', 'Laterne konnte nicht geschaltet werden.');
 $('btnStealth').onclick = () => toggle('stealth', 'Stealth konnte nicht geschaltet werden.');
@@ -787,7 +847,7 @@ if (!navigator.bluetooth) {
   <p id="cError" role="alert" hidden></p>
   <button id="btnConnect" class="pill primary big">Verbinden</button>
   <div class="row"><button id="btnAll" class="link">Alle Geräte anzeigen</button><button class="link openLog">Debug-Log</button></div>
-  <p class="fine">Version 1.1.0. Inoffiziell, nicht mit Puffco verbunden.</p>
+  <p class="fine">Version 1.2.0. Inoffiziell, nicht mit Puffco verbunden.</p>
 </section>
 
 <main id="main">
